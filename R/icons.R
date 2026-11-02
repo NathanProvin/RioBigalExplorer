@@ -50,7 +50,7 @@ SHAPES <- list(
 )
 
 FA_ICONS <- c("camera", "binoculars", "frog", "paw", "leaf", "tree", "mound", "water", "hill-rockslide", "seedling", "spa",
-              "feather", "circle", "utensils", "arrows-left-right", "person-running", "volume-high", "bed", "face-smile",
+              "feather", "circle", "utensils", "arrows-left-right", "person-running", "volume-high", "bed", "pause", "people-arrows", "face-smile",
               "ruler-vertical", "moon", "sun", "triangle-exclamation", "cat", "shuffle", "cloud-sun", "cloud", "cloud-rain", "smog",
               "route", "gem", "droplet", "shoe-prints", "mars", "venus", "egg", "temperature-half", "mountain-sun", "xmark", "sitemap")
 ICON_PATH <- c(stats::setNames(vapply(FA_ICONS, fa_path, ""), FA_ICONS), unlist(SHAPES))
@@ -90,7 +90,7 @@ iucn_pill <- function(code, lang = "es") {
                   style = sprintf("background:%s;color:%s", IUCN_COL[[code]], if (dark) "#fff" else "#1F2A22"), code)
 }
 ACTIVITY_ICON <- c("Comiendo" = "utensils", "Desplazándose" = "arrows-left-right", "Vocalizando" = "volume-high",
-                   "Descansando" = "bed", "Jugando" = "face-smile", "Huyendo" = "person-running")
+                   "Descansando" = "bed", "Inmóvil" = "pause", "Interactuando" = "people-arrows", "Jugando" = "face-smile", "Huyendo" = "person-running")
 # Track print by genus (cats/dogs/procyonids/mustelids leave paws; deer & peccaries cloven hooves; tapir 3 toes)
 track_icon <- function(binomial) {
   g <- sub(" .*", "", binomial)

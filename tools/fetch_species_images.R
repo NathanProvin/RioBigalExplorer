@@ -3,13 +3,14 @@
 # Existing rows in ref/species_media.csv are kept, so re-running only fetches new species.
 # Run from project root: Rscript tools/fetch_species_images.R
 source("R/geo.R"); source("R/data_clean.R"); source("R/data_sync.R")
+BUTTERFLY_REP <- eval(parse("R/mod_stats.R", encoding = "UTF-8")[[grep("^BUTTERFLY_REP", vapply(parse("R/mod_stats.R", encoding = "UTF-8"), function(e) deparse(e)[1], ""))]][[3]])
 OK_LICENSES <- c("cc0", "cc-by", "cc-by-sa", "cc-by-nc")
 out_csv <- "ref/species_media.csv"
 dir.create("www/species", showWarnings = FALSE)
 
 db <- load_db()
 sp <- sort(unique(stats::na.omit(c(db$photos$binomial, db$monkeys$binomial, db$herps$binomial, db$tracks$binomial))))
-sp <- setdiff(sp, "Homo sapiens")
+sp <- c(setdiff(sp, "Homo sapiens"), unname(BUTTERFLY_REP))
 old <- if (file.exists(out_csv)) utils::read.csv(out_csv, stringsAsFactors = FALSE) else NULL
 todo <- setdiff(sp, old$binomial)
 cat(length(todo), "species to fetch\n")

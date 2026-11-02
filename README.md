@@ -47,20 +47,24 @@ herpetofauna transects, and animal tracks. The app is built with R Shiny, bslib,
 **Tracks**
 - Species by trail, track size scatter with print icons, and seasonality.
 
+**Butterflies**
+- Checklist of the reserve's species by family, subfamily and genus, with a searchable table. It has no dates or places, so the sidebar filters don't apply.
+
 **Data quality**
 - Records the app could not interpret, with file, sheet and Excel row, so they can be fixed at the source.
 
 ## Data
 
-The field data is **not included in this repository**. The app reads five xlsx workbooks and recognizes them by file name, so version suffixes can change:
+The field data is **not included in this repository**. The app reads six xlsx workbooks and recognizes them by file name, so version suffixes can change. If two files match, the most recently modified one is used:
 
 | File name contains | Content |
 |---|---|
 | `global` | camera-trap photo database |
-| `monos` | primate field sheets |
+| `primates` / `monos` | primate monitoring, including outings with no sighting (used for survey effort) |
 | `herpeto` | herpetofauna field sheets (header on row 3) |
 | `tracks` / `huellas` | animal tracks |
-| `balise` | GPS coordinates of trail markers |
+| `coordenadas` | official monitoring points (UTM 18S) |
+| `butterfly` / `mariposa` | butterfly checklist, ticked in the `RIO BIGAL` column |
 
 - Column headers are matched loosely (accents, case and punctuation are ignored).
 - If a file is missing a required column, the app keeps its last good version and says which column is missing.
@@ -73,7 +77,8 @@ The field data is **not included in this repository**. The app reads five xlsx w
 | `synonyms.csv` | misspelled → accepted species names; extend it freely |
 | `taxonomy.csv` | mammal genus → family / order |
 | `family_order.csv` | herp family → order |
-| `balises_extra.csv` | trail markers digitized from the reserve PDF map (`tools/digitize_pdf.R`) |
+| `balises_extra.csv` | the few points missing from the official list (`BEN 10`, `BEN 11`, `CAMP/BRRS`) |
+| `balise_alt.csv` | approximate altitude of each point (90 m surface model). Built by `tools/fetch_elevation.R`; re-run it when points are added. |
 | `species_media.csv` | species photo, English common name, photo credit and IUCN category. Built by `tools/fetch_species_images.R` (iNaturalist + GBIF); re-run it when new species appear. |
 | `weather_hourly.csv.gz` | hourly ERA5 reanalysis weather (Open-Meteo) for camera photos, which only record temperature. Built by `tools/fetch_weather.R`. |
 

@@ -60,6 +60,7 @@ ui <- page_navbar(
   nav_panel(tt("nav_primates"), value = "primates", icon = bsicons::bs_icon("tree"), stats_ui$primates()),
   nav_panel(tt("nav_herps"), value = "herps", icon = bsicons::bs_icon("droplet"), stats_ui$herps()),
   nav_panel(tt("nav_tracks"), value = "tracks", icon = bsicons::bs_icon("signpost-split"), stats_ui$tracks()),
+  nav_panel(tt("nav_butterflies"), value = "butterflies", icon = bsicons::bs_icon("bug"), stats_ui$butterflies()),
   nav_panel(tt("nav_quality"), value = "quality", icon = bsicons::bs_icon("clipboard-check"), stats_ui$quality()),
   nav_spacer(),
   nav_item(tip(radioButtons("names", NULL, inline = TRUE, choiceNames = list(tt("names_latin"), tt("names_common")),

@@ -1,14 +1,5 @@
 # Coordinate parsing and trail geometry. Reserve sits in UTM zone 18 South (EPSG:32718).
 
-# "18 M # 023 0108 # 9940 583" / "#0229372" / "# 022 9337" -> numeric metres
-utm_num <- function(x) suppressWarnings(as.numeric(gsub("\\D", "", x)))
-
-# "00°32.345´" -> -0.539 (reserve is S / W, so always negative)
-parse_dms <- function(x) {
-  m <- regmatches(x, regexec("(\\d+)\\s*°\\s*([0-9.]+)", x))
-  vapply(m, function(v) if (length(v) == 3) -(as.numeric(v[2]) + as.numeric(v[3]) / 60) else NA_real_, numeric(1))
-}
-
 utm_to_lonlat <- function(e, n) {
   out <- matrix(NA_real_, length(e), 2)
   ok <- !is.na(e) & !is.na(n) & e > 1e5 & e < 9e5 & n > 9e6 & n < 1e7
@@ -19,24 +10,16 @@ utm_to_lonlat <- function(e, n) {
   data.frame(lon = out[, 1], lat = out[, 2])
 }
 
-# Read the balise workbook: blocks of "<TRAIL NAME>" / "Points GPS" header / rows of
-# code | zone "18 M" | "# 022 9987" (E) | "# 994 0464" (N) | altitude, laid out side by side from columns 1 and 8.
-read_balises_xlsx <- function(path) {
-  g <- as.data.frame(readxl::read_excel(path, sheet = 1, col_names = FALSE, col_types = "text", .name_repair = "minimal"))
-  out <- list()
-  for (c0 in c(1, 8)) {
-    if (ncol(g) < c0 + 4) next
-    trail <- NA
-    for (i in seq_len(nrow(g))) {
-      a <- g[i, c0]; e <- g[i, c0 + 2]
-      if (is.na(a) || grepl("Points GPS", a)) next
-      if (is.na(e)) { trail <- a; next }
-      out[[length(out) + 1]] <- data.frame(code = a, trail_xlsx = trail, e = utm_num(e), n = utm_num(g[i, c0 + 3]),
-                                           alt = suppressWarnings(as.numeric(g[i, c0 + 4])))
-    }
-  }
-  b <- do.call(rbind, out)
-  cbind(b, utm_to_lonlat(b$e, b$n))[, c("code", "trail_xlsx", "alt", "lon", "lat")]
+# Official monitoring points: title rows, then ID | CODIGO | X | Y | TRAMO in UTM metres.
+read_points_xlsx <- function(path) {
+  d <- suppressMessages(readxl::read_excel(path, sheet = 1, col_types = "text", skip = 2, .name_repair = "unique_quiet"))
+  x <- pick(d, c(code = "^codigo$", e = "^x$", n = "^y$", trail = "^tramo$"), need = c("code", "e", "n", "trail"), path)
+  x <- x[!is.na(x$code), ]
+  ll <- utm_to_lonlat(num(x$e), num(x$n))
+  x$lon <- ll$lon; x$lat <- ll$lat
+  # the sheets call DAN 1-6 Payamino Trail, the point list calls them Main Track
+  x$trail[x$trail %in% "Main Track"] <- "Payamino Trail"
+  x
 }
 
 # Field-sheet spellings of balise prefixes -> PDF prefixes
@@ -53,17 +36,15 @@ norm_code <- function(x) {
   }, character(1))
 }
 
-# Balises = PDF-digitized (ref/balises_extra.csv) overridden by GPS-measured xlsx points.
-build_balises <- function(xlsx_path, extra_csv = "ref/balises_extra.csv") {
-  x <- read_balises_xlsx(xlsx_path)
+# Balises = official point list + the few codes only known from older GPS work (ref/balises_extra.csv),
+# altitude from ref/balise_alt.csv (tools/fetch_elevation.R).
+build_balises <- function(xlsx_path, extra_csv = "ref/balises_extra.csv", alt_csv = "ref/balise_alt.csv") {
+  x <- read_points_xlsx(xlsx_path)
   x$code <- ifelse(is.na(norm_code(x$code)), toupper(x$code), norm_code(x$code))
   e <- utils::read.csv(extra_csv, stringsAsFactors = FALSE)
-  x$trail <- e$trail[match(sub(" \\d+$", "", x$code), sub(" \\d+$", "", e$code))]
-  x$trail[is.na(x$trail)] <- x$trail_xlsx[is.na(x$trail)]
-  x$src <- "gps"
-  e$src <- "pdf"; e$alt <- NA
-  b <- rbind(x[, c("code", "trail", "alt", "lon", "lat", "src")],
-             e[!e$code %in% x$code, c("code", "trail", "alt", "lon", "lat", "src")])
+  b <- rbind(x[, c("code", "trail", "lon", "lat")], e[!e$code %in% x$code, c("code", "trail", "lon", "lat")])
+  a <- if (file.exists(alt_csv)) utils::read.csv(alt_csv, stringsAsFactors = FALSE)
+  b$alt <- if (!is.null(a)) a$alt[match(b$code, a$code)] else NA_real_
   b$num <- as.integer(sub("^\\D+", "", b$code))
   b[order(b$trail, b$code, b$num), ]
 }

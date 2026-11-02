@@ -6,8 +6,6 @@ near <- function(a, b, tol = 1e-3) isTRUE(all(abs(a - b) < tol))
 # coordinates
 ll <- utm_to_lonlat(230108, 9940583)
 stopifnot(near(ll$lat, -0.53708, 1e-4), near(ll$lon, -77.42483, 1e-4))
-stopifnot(utm_num("# 022 9337") == 229337, utm_num("#9941174") == 9941174)
-stopifnot(near(parse_dms("00°32.345´"), -0.539083), near(parse_dms("077°25.812´"), -77.4302), is.na(parse_dms("#9941174")))
 stopifnot(identical(norm_code(c("PNS13", "Bam 3", "SAL 1", "300 m de la Y")), c("SAL 13", "BAM 3", "SAL 1", NA)))
 
 # dates and times
@@ -22,8 +20,13 @@ stopifnot(identical(clean_binomial(c("dasyprocta Fulginosa", "Tayassu pecari pec
                                      "Sp. Sp.", "?", "Bolitoglossa spe", "Homo erectus"), syn),
                     c("Dasyprocta fuliginosa", "Tayassu pecari", "Mazama sp.", "Prismantis lanthanites",
                       NA, NA, "Bolitoglossa sp.", "Homo sapiens")))
-stopifnot(identical(canon_trail(c("Bamboo Trail + Payamino Trail", "PNS y Limite parque", "hot lip loop", "xyz", NA)),
-                    c("Bamboo Trail", "PNS Trail", "Hot Lip Loop", NA, NA)))
+stopifnot(identical(canon_trail(c("Bamboo Trail + Payamino Trail", "PNS y Limite parque", "hot lip loop", "Guadia Trail", "xyz", NA)),
+                    c("Bamboo Trail", "PNS Trail", "Hot Lip Loop", "Guadua Trail", NA, NA)))
+
+# primate effort: one outing per date + transect + start; bad times give no hours; a sighting anywhere marks the outing
+ef <- monkey_effort(data.frame(date = as.Date(c("2020-01-01", "2020-01-01", "2020-01-02", NA)), outing = c("a", "a", "b", "c"),
+                               hours = c(5, 5, -1, 2), sighting = c(FALSE, TRUE, FALSE, TRUE)))
+stopifnot(nrow(ef) == 2, identical(ef$hours, c(5, NA)), identical(ef$sighted, c(TRUE, FALSE)))
 stopifnot(identical(canon(c("Sandero de animales", "bano de lodo", "adulto y juvenile"), c(SITE_RULES, AGE_RULES)),
                     c("Sendero de animales", "Baño de lodo", "Adulto + juvenil")))
 stopifnot(as.character(moon_phase(as.Date("2024-01-11"))) == "Nueva")
@@ -35,7 +38,7 @@ stopifnot(length(unique(ev)) == 3, ev[1] == ev[2], ev[3] != ev[2])
 
 # icons, moon glyphs and translations of every data category (ES and EN)
 source("R/i18n.R"); source("R/icons.R"); source("R/media.R")
-stopifnot(length(unique(MOON_URI)) == 8, all(nzchar(ICON_PATH)))
+stopifnot(length(unique(MOON_URI)) == 8, all(nzchar(ICON_PATH)), all(ACTIVITY_ICON %in% names(ICON_PATH)))
 cats <- list(moon = unname(MOON_ES), site = names(SITE_RULES), age = names(AGE_RULES), sub = names(SUBSTRATE_ICON),
              act = names(ACTIVITY_ICON), cls = c("Mamífero", "Anfibio", "Reptil"))
 for (p in names(cats)) for (lg in c("es", "en")) {
@@ -47,10 +50,18 @@ stopifnot(trv("Llena", "moon", "en") == "Full", trv("unknown value", "moon", "en
 # real data (skipped if the xlsx folder is absent)
 if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
   db <- load_db()
-  stopifnot(!length(db$errors), nrow(db$photos) == 7038, nrow(db$herps) > 4700, nrow(db$monkeys) > 700, nrow(db$tracks) > 1400)
-  stopifnot(nrow(db$balises) > 200, all(db$balises$lat > -0.6 & db$balises$lat < -0.49, na.rm = TRUE))
+  stopifnot(!length(db$errors), nrow(db$photos) == 7038, nrow(db$herps) > 4700, nrow(db$monkeys) > 1000, nrow(db$tracks) > 1500)
+  stopifnot(nrow(db$balises) == 230, !anyNA(db$balises$trail), !anyNA(db$balises$alt), all(db$balises$lat > -0.6 & db$balises$lat < -0.49))
   o <- build_obs(db, read_stations())
-  stopifnot(nrow(o) == nrow(db$photos) + nrow(db$monkeys) + nrow(db$herps) + nrow(db$tracks))
+  stopifnot(nrow(o) == nrow(db$photos) + sum(db$monkeys$sighting) + nrow(db$herps) + nrow(db$tracks))
+  # v1.4: survey effort, points, activities, butterflies
+  ef <- monkey_effort(db$monkeys)
+  stopifnot(sum(ef$year == 2015) == 108, abs(sum(ef$hours, na.rm = TRUE) - 3240) < 10)
+  mp <- db$monkeys[db$monkeys$sighting, ]
+  stopifnot(mean(!is.na(mp$balise)) > 0.99, all(unique(stats::na.omit(mp$activity)) %in% names(ACTIVITY_ICON)))
+  raw_act <- clean_chr(db$monkeys$activity_raw); stopifnot(!length(setdiff(raw_act[is.na(db$monkeys$activity)], NA)))
+  bf <- db$butterflies[db$butterflies$present, ]
+  stopifnot(length(unique(bf$binomial)) == 625, !anyNA(bf$family))
   # v1.2: weather, orders, ERA5 join, IUCN
   raw_sky <- c(db$herps$sky_raw, db$monkeys$sky_raw); sky <- c(db$herps$sky, db$monkeys$sky)
   miss_sky <- unique(raw_sky[is.na(sky) & !is.na(clean_chr(raw_sky))])

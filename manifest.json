@@ -3368,25 +3368,25 @@
   },
   "files": {
     "app.R": {
-      "checksum": "b03f603330ab46361209b5dfee48a065"
+      "checksum": "2ae18047964e5d483960ca3a0c370ede"
     },
     "i18n/translation.csv": {
-      "checksum": "0b4970ab4f820dadf073873368501bc5"
+      "checksum": "8cb783df0eda213d5a3875c3929ee49a"
     },
     "R/data_clean.R": {
-      "checksum": "e8be41c35c264dc68e2041179b68459c"
+      "checksum": "fd521eaf51bded584cd7638d1b143555"
     },
     "R/data_sync.R": {
-      "checksum": "d6cbfb295f67b9c9c6691a75dac39db2"
+      "checksum": "8b103685880badf87168539d4fa033e4"
     },
     "R/geo.R": {
-      "checksum": "5d24c674cb94e33187cc846fda7b1e9e"
+      "checksum": "f3e29d81a1c57740c8db4f0608fb5fb7"
     },
     "R/i18n.R": {
       "checksum": "a23de58c402f66ce188eae3e1b491266"
     },
     "R/icons.R": {
-      "checksum": "356b73eea65f6b42c0696bcbc0fecf2c"
+      "checksum": "6cc24befa3a38ff5f2c161360144c3a6"
     },
     "R/media.R": {
       "checksum": "ff275bca97dcb209570c5cf336016da3"
@@ -3395,19 +3395,22 @@
       "checksum": "2061b35272bb3c16c816e3d58ff2ba90"
     },
     "R/mod_stats.R": {
-      "checksum": "37a336ce65b63c0442277d7cba034263"
+      "checksum": "9c6db601e23b6ec458dcf361da88826c"
     },
     "R/theme.R": {
       "checksum": "1dc34595c2c757bb3c1d82860bd51b95"
     },
+    "ref/balise_alt.csv": {
+      "checksum": "7a49beb2ba608f0aeddaf41ab9ffa2a5"
+    },
     "ref/balises_extra.csv": {
-      "checksum": "e693d7841af1adc6965464700f903a5c"
+      "checksum": "f8ea3d807b192e4e995315e5ff0314fa"
     },
     "ref/family_order.csv": {
       "checksum": "6463e5bae8831a78df9bcd39f0300c65"
     },
     "ref/species_media.csv": {
-      "checksum": "1c89ee074d27f4095ccad979a6c89850"
+      "checksum": "1396bee2239290d83e681f94aa852b2f"
     },
     "ref/synonyms.csv": {
       "checksum": "23a7f5ecb1ac9ce82176bde2eed27645"
@@ -3436,6 +3439,9 @@
     "www/species/Alouatta_seniculus.jpg": {
       "checksum": "393d79e7b3740e4c918285a37c57cd10"
     },
+    "www/species/Ancyluris_meliboeus.jpg": {
+      "checksum": "268f8c2251a7126de91edb26aaaedb51"
+    },
     "www/species/Anolis_fuscoauratus.jpg": {
       "checksum": "d04a33c6de1cb32a180568ac33fa5e15"
     },
@@ -3460,6 +3466,9 @@
     "www/species/Atelocynus_microtis.jpg": {
       "checksum": "26954d1fd62933ea1c11ccf21fa3780a"
     },
+    "www/species/Atlides_inachus.jpg": {
+      "checksum": "69d29e3304990f85f4af6e50e748732c"
+    },
     "www/species/Atractus_elaps.jpg": {
       "checksum": "461df40da01bbc9c17ce1c4dcc36eff7"
     },
@@ -3468,6 +3477,9 @@
     },
     "www/species/Atractus_occipitoalbus.jpg": {
       "checksum": "86c5f18cb02daf24be845070067e8695"
+    },
+    "www/species/Battus_polydamas.jpg": {
+      "checksum": "8a491b394cb68f0180ddc776653ba32d"
     },
     "www/species/Bolitoglossa_sp_.jpg": {
       "checksum": "bc45bf795422cc41e9b1df88fbf962d7"
@@ -3658,6 +3670,9 @@
     "www/species/Micrurus_sp_.jpg": {
       "checksum": "0d81d5fdd288154ff015977830f7932e"
     },
+    "www/species/Morpho_helenor.jpg": {
+      "checksum": "5318916f527c8a567294a3cd4fc0c169"
+    },
     "www/species/Mustela_africana.jpg": {
       "checksum": "ebcaa39e60d3aaa5e417e757db30122e"
     },
@@ -3705,6 +3720,9 @@
     },
     "www/species/Pecari_tajacu.jpg": {
       "checksum": "e29144b5258510a6c3c7a97870175b00"
+    },
+    "www/species/Phoebis_argante.jpg": {
+      "checksum": "49b1538d6be1748ecd3dcedd4877c4e6"
     },
     "www/species/Phyllomedusa_sp_.jpg": {
       "checksum": "4c52ae9fad664977f8765e83e166561d"
@@ -3762,6 +3780,9 @@
     },
     "www/species/Puma_concolor.jpg": {
       "checksum": "7e0adef66e749ea1458056259770e8e9"
+    },
+    "www/species/Pyrrhopyge_papius.jpg": {
+      "checksum": "9315123f444ba847576dc5bad3479199"
     },
     "www/species/Ranitomeya_variabilis.jpg": {
       "checksum": "b7261703c9ceab6b34bfc432c0944ce7"
@@ -3830,7 +3851,7 @@
       "checksum": "93473fc6dabddb5e3de0ed006ae57a2c"
     },
     "www/styles.css": {
-      "checksum": "73d0c69503d5b656ce8cc23f0ccb63a5"
+      "checksum": "7c37b1557093b87477e95539ee7f0010"
     }
   },
   "users": null

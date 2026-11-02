@@ -358,3 +358,8 @@ body.drawer-open .drawer { transform: none; }
 .map-wrap > .map3d { position: absolute; inset: 0; z-index: 700; display: none; background: #0e1f14; }
 body.view3d .map-wrap > .map3d { display: block; }
 body.view3d .map-legend, body.view3d .map-count, body.view3d .leaflet-control-container { display: none; }
+
+/* butterfly families */
+.bf-families { display: flex; flex-direction: column; gap: .9rem; }
+.bf-family { display: flex; gap: .8rem; align-items: center; }
+.bf-body { flex: 1; min-width: 0; }

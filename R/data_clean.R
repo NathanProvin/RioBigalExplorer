@@ -86,7 +86,7 @@ TRAIL_RULES <- c("PNS Trail" = "pn ?s|parque|sumaco", "Bigal Trail" = "bigal|big
                  "Palms Trail" = "palm", "Bamboo Trail" = "bamb|bandoo", "Payamino Trail" = "payamin",
                  "Suno Trail" = "suno", "BRRS Trail" = "brrs|\\bval\\b", "Piha Trail" = "piha|\\bpia\\b",
                  "Jacob's Trail" = "jacob|jaco", "Hot Lip Loop" = "hot ?lip", "Palestina Trail" = "palestin",
-                 "Guadua Trail" = "guadua", "Cyrilo's Trail" = "cyril|ciril", "Camp Loop" = "camp",
+                 "Guadua Trail" = "guad", "Cyrilo's Trail" = "cyril|ciril", "Camp Loop" = "camp",
                  "Entrance Trail" = "entra")
 # First trail mentioned in free text such as "Bamboo Trail + Payamino Trail"
 canon_trail <- function(x) {
@@ -206,30 +206,43 @@ independent_events <- function(camera, binomial, date, hour, gap_min = 30) {
 read_monkeys <- function(path, syn) {
   sh <- find_sheet(path, "^base$")
   d <- read_text(path, sh)
-  x <- pick(d, c(trail_raw = "^transecto", date = "^fechas", time = "^hora$", common_es = "^animalspanish",
+  x <- pick(d, c(trail_raw = "^transecto", sendero = "^sendero", km = "^kmsal", date = "^fecha", time = "^hora$",
+                 start = "^horainicio", end = "^horafinal", common_es = "^animalspanish",
                  common_en = "^animalenglish", binomial_raw = "^binomial", dist = "^distancia", height = "^altura",
-                 group = "grupo$", activity = "^actividad", gps_y = "gpsutmy", gps_x = "gpsutmx", alt = "^altitud",
+                 group = "grupo$", activity = "^actividad", alt = "^altitud",
                  sky_raw = "^clima$", temp = "^c.?$", hum = "^humedad"),
             need = c("trail_raw", "date", "binomial_raw"), path)
   x <- with_common(x, path, sh, d)
-  x <- x[!is.na(clean_chr(x$binomial_raw)) | !is.na(clean_chr(x$common_es)), ]
-  x$date <- as_date_any(x$date); x$hour <- as_hour(x$time); x$time <- NULL
+  x$date <- as_date_any(x$date)
+  x$sighting <- !is.na(clean_chr(x$binomial_raw)) | !is.na(clean_chr(x$common_es))
+  # rows without a sighting are outings that saw no primates: they count as effort. Undated ones are notes (COVID row).
+  x <- x[x$sighting | !is.na(x$date), ]
+  x$hour <- as_hour(x$time); x$time <- NULL
+  x$outing <- paste(x$date, x$trail_raw, x$start)
+  x$hours <- as_hour(x$end) - as_hour(x$start)
   x$binomial <- clean_binomial(x$binomial_raw, syn)
-  x$trail <- canon_trail(x$trail_raw)
+  x$trail <- canon_trail(ifelse(is.na(x$sendero), x$trail_raw, x$sendero))
+  x$balise <- ifelse(toupper(trimws(x$km)) %in% "BRRS", "CAMP/BRRS", norm_code(x$km))
   for (v in c("dist", "height", "group", "alt", "temp", "hum")) x[[v]] <- num(x[[v]])
   x$hum <- ifelse(!is.na(x$hum) & x$hum <= 1, x$hum * 100, x$hum)  # sheet stores humidity as a fraction
   x$temp[!is.na(x$temp) & (x$temp < 5 | x$temp > 45)] <- NA
   x$sky <- canon_sky(x$sky_raw)
+  x$activity_raw <- x$activity
   x$activity <- canon(x$activity, c("Comiendo" = "comi|aliment", "Desplazándose" = "despla|movi|pasa|salt|escal",
                                     "Vocalizando" = "vocal|grit|cant", "Descansando" = "descan|durm",
+                                    "Inmóvil" = "imobil|inmobil|inmovil", "Interactuando" = "interact",
                                     "Jugando" = "jug", "Huyendo" = "huy|fug"), default = NA)
-  # GPS: DMS ("00°32.345´") or UTM ("#9941174", "# 022 9337")
-  lat <- parse_dms(x$gps_y); lon <- parse_dms(x$gps_x)
-  u <- is.na(lat) | is.na(lon)
-  ll <- utm_to_lonlat(utm_num(x$gps_x[u]), utm_num(x$gps_y[u]))
-  lat[u] <- ll$lat; lon[u] <- ll$lon
-  x$lat <- lat; x$lon <- lon
   x
+}
+
+# One row per primate outing (date + transect + start time). hours is NA when the times are missing or inconsistent.
+monkey_effort <- function(m) {
+  m <- m[!is.na(m$date), ]
+  e <- do.call(rbind, lapply(split(m, m$outing), function(d)
+    data.frame(outing = d$outing[1], date = d$date[1], hours = d$hours[1], sighted = any(d$sighting))))
+  e$hours[!is.na(e$hours) & e$hours <= 0] <- NA
+  e$year <- as.integer(format(e$date, "%Y")); e$month <- as.integer(format(e$date, "%m"))
+  e[order(e$date), ]
 }
 
 read_herps <- function(path, syn) {
@@ -275,9 +288,9 @@ read_herps <- function(path, syn) {
 read_tracks <- function(path, syn) {
   sh <- find_sheet(path, "data$|^2\\. ?data$")
   d <- read_text(path, sh)
-  x <- pick(d, c(trail_raw = "^transect$", km = "^kmtransect", common_es = "^name$|^commonnamespanish",
-                 date = "^fecha", genus_raw = "^genero", species_raw = "^especi", len = "^longueur",
-                 wid = "^largeur", verify = "^averifier", notes = "^notes"),
+  x <- pick(d, c(trail_raw = "^transect$|^sendero$", km = "^kmtransect|^lugar$", common_es = "^name$|^nombre$|^commonnamespanish",
+                 date = "^fecha", genus_raw = "^genero", species_raw = "^especi", len = "^longueur|^largo",
+                 wid = "^largeur|^ancho", notes = "^notes|^notas"),
             need = c("date", "genus_raw", "species_raw"), path)
   x <- with_common(x, path, sh, d)
   x <- x[!is.na(clean_chr(x$genus_raw)) | !is.na(clean_chr(x$common_es)), ]
@@ -288,7 +301,24 @@ read_tracks <- function(path, syn) {
   x$trail <- canon_trail(x$trail_raw)
   x$balise <- norm_code(x$km)
   x$len <- num(sub("\\s*cm.*", "", x$len)); x$wid <- num(sub("\\s*cm.*", "", x$wid))
-  x$verify <- !is.na(clean_chr(x$verify))
+  x
+}
+
+# Reserve butterfly checklist: every taxon of the reference list, `present` = ticked in the RIO BIGAL column.
+read_butterflies <- function(path, syn = NULL) {
+  sh <- find_sheet(path, "especies|qry")
+  d <- read_text(path, sh)
+  x <- pick(d, c(family = "^strfamilia", subfamily = "^strsubfamilia", genus = "^strgenero", species = "^strespecie",
+                 subspecies = "^strsubespecie", present = "^riobigal", previous = "^strnombreanterior"),
+            need = c("family", "genus", "species", "present"), path)
+  for (v in names(x)) x[[v]] <- clean_chr(x[[v]])
+  x <- x[!is.na(x$genus), ]  # shortcut: drops 10 ticked Hedylidae rows that have no name; keep them once the partners name them
+  x$present <- !is.na(x$present)
+  # the family is blank on some rows: take it from another row of the same genus
+  fam <- x[!is.na(x$family), ]
+  miss <- is.na(x$family)
+  x$family[miss] <- fam$family[match(x$genus[miss], fam$genus)]
+  x$binomial <- ifelse(is.na(x$species), paste(x$genus, "sp."), paste(x$genus, x$species))
   x
 }
 
@@ -302,9 +332,11 @@ load_ref <- function(dir = "ref") {
 }
 
 # Locate each workbook in a folder by name pattern (friends may bump version suffixes like "PU 61" -> "PU 62").
-FILE_PATTERNS <- c(photos = "global", monkeys = "monos", herps = "herpeto", tracks = "tracks|huellas", balises = "balise")
+FILE_PATTERNS <- c(photos = "global", monkeys = "primates|monos", herps = "herpeto", tracks = "tracks|huellas",
+                   balises = "coordenadas", butterflies = "butterfly|mariposa")
 find_files <- function(dir) {
   f <- list.files(dir, pattern = "\\.xlsx$", full.names = TRUE)
   f <- f[!grepl("^~\\$", basename(f))]
+  f <- f[order(file.mtime(f), decreasing = TRUE)]  # an old and a new version can both match: newest wins
   vapply(FILE_PATTERNS, function(p) f[grep(p, basename(f), ignore.case = TRUE)[1]] %||% NA_character_, "")
 }

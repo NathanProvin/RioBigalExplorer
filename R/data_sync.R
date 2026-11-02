@@ -106,7 +106,7 @@ parse_cached <- function(reader, path, ...) {
   .parsed[[key]]$res
 }
 
-READERS <- list(photos = read_photos, monkeys = read_monkeys, herps = read_herps, tracks = read_tracks)
+READERS <- list(photos = read_photos, monkeys = read_monkeys, herps = read_herps, tracks = read_tracks, butterflies = read_butterflies)
 
 # Build the whole database. A file that fails to parse (missing columns, unreadable) keeps its previous
 # good version from `prev` and the error is reported instead of crashing the app.
@@ -130,6 +130,14 @@ load_db <- function(prev = NULL) {
   db$balises <- tryCatch(parse_cached(build_balises, files[["balises"]]), error = function(e) {
     db$errors <<- c(db$errors, conditionMessage(e)); prev$balises
   })
+  # a monitoring point names its trail exactly, while the sheets' Transecto can list several trails
+  point_trail <- function(d) {
+    if (is.null(d) || is.null(db$balises) || !nrow(d)) return(d)
+    t <- db$balises$trail[match(d$balise, db$balises$code)]
+    d$trail <- ifelse(is.na(t), d$trail, t)
+    d
+  }
+  db$monkeys <- point_trail(db$monkeys); db$tracks <- point_trail(db$tracks)
   db$errors <- c(db$errors, SKIPPED$msgs)
   db$synced <- Sys.time()
   db
@@ -198,12 +206,11 @@ build_obs <- function(db, stations) {
                       sky = if (!is.null(wx)) era5_sky(wx$precip[wi], wx$cloud[wi]) else NA,
                       temp = ifelse(is.na(p$temp_c), if (!is.null(wx)) wx$temp[wi] else NA, p$temp_c),
                       hum = if (!is.null(wx)) wx$hum[wi] else NA, wx_src = "era5")
-  m <- db$monkeys
-  pl <- place(m$trail, rep(NA, nrow(m)), b)
-  gps <- !is.na(m$lat)
+  m <- db$monkeys[db$monkeys$sighting, ]
+  pl <- place(m$trail, m$balise, b)
   monkey <- frame_n(nrow(m), source = "monkey", date = m$date, hour = m$hour, class = "Mamífero", family = NA, binomial = m$binomial,
-                       common_es = m$common_es, trail = m$trail, station = NA, lat = ifelse(gps, m$lat, pl$lat),
-                       lon = ifelse(gps, m$lon, pl$lon), prec = ifelse(gps, "gps", pl$prec), n = m$group, event = NA,
+                       common_es = m$common_es, trail = m$trail, station = NA, lat = pl$lat,
+                       lon = pl$lon, prec = pl$prec, n = m$group, event = NA,
                        sky = m$sky, temp = m$temp, hum = m$hum, wx_src = "field")
   h <- db$herps
   pl <- place(h$trail, rep(NA, nrow(h)), b)
@@ -246,7 +253,7 @@ quality_issues <- function(db, stations) {
     unresolved(db$photos, TRUE),
     one(db$photos, is.na(db$photos$hour), "hour", rep("", nrow(db$photos)), "time_invalid"),
     unresolved(db$monkeys, TRUE),
-    one(db$monkeys, is.na(db$monkeys$lat) & !is.na(clean_chr(db$monkeys$gps_y)), "GPS", paste(db$monkeys$gps_y, db$monkeys$gps_x), "gps_unparsed"),
+    one(db$monkeys, !is.na(db$monkeys$balise) & !db$monkeys$balise %in% db$balises$code, "Km (sal)", db$monkeys$km, "balise_unknown"),
     one(db$monkeys, is.na(db$monkeys$trail) & !is.na(clean_chr(db$monkeys$trail_raw)), "trail", db$monkeys$trail_raw, "trail_unrecognized"),
     one(db$monkeys, !is.na(db$monkeys$height) & db$monkeys$height > 60, "Altura", db$monkeys$height, "value_out_of_range"),
     unresolved(db$herps, FALSE),
@@ -255,8 +262,7 @@ quality_issues <- function(db, stations) {
     one(db$herps, !is.na(db$herps$lt) & db$herps$lt > 3 * stats::ave(db$herps$lt, db$herps$binomial, FUN = function(x) stats::median(x, na.rm = TRUE)),
         "LT", db$herps$lt, "value_out_of_range"),
     unresolved(db$tracks, TRUE),
-    one(db$tracks, db$tracks$verify, "A verifier", db$tracks$binomial_raw, "flagged_verify"),
-    one(db$tracks, !is.na(db$tracks$balise) & !db$tracks$balise %in% db$balises$code, "KM transect", db$tracks$km, "balise_unknown"),
+    one(db$tracks, !is.na(db$tracks$balise) & !db$tracks$balise %in% db$balises$code, "Lugar", db$tracks$km, "balise_unknown"),
     one(db$tracks, is.na(db$tracks$trail) & !is.na(clean_chr(db$tracks$trail_raw)), "trail", db$tracks$trail_raw, "trail_unrecognized")
   )
   q <- do.call(rbind, out)

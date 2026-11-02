@@ -136,8 +136,9 @@ stats_ui <- list(
   primates = function() bslib::page_fillable(
     fillable = FALSE, class = "stats-page",
     page_head("nav_primates", "sub_primates"),
+    chart_card("c_pr_effort", "t_pr_effort", "tip_pr_effort", height = "300px", footer = shiny::uiOutput("pr_effort_note")),
     bslib::layout_columns(col_widths = c(7, 5),
-                          chart_card("c_pr_rate", "t_pr_rate", "tip_pr_rate"),
+                          chart_card("c_pr_rate", "t_pr_rate", "tip_pr_rate", footer = shiny::uiOutput("pr_rate_note")),
                           chart_card("c_pr_trail", "t_pr_trail", "tip_pr_trail")),
     bslib::layout_columns(col_widths = c(6, 6),
                           chart_card("c_pr_group", "t_pr_group", "tip_pr_group", height = "340px"),
@@ -186,6 +187,22 @@ stats_ui <- list(
     chart_card("c_tr_season", "t_tr_season", "tip_tr_season", height = "340px")
   ),
 
+  butterflies = function() bslib::page_fillable(
+    fillable = FALSE, class = "stats-page",
+    page_head("nav_butterflies", "sub_butterflies"),
+    htmltools::div(class = "effort-warning", bsicons::bs_icon("info-circle"), tt("bf_note")),
+    bslib::layout_column_wrap(width = "200px", fill = FALSE,
+      kpi("kpi_bf_species", "k_bf_species", "bug", "tip_kpi_bf_species"),
+      kpi("kpi_bf_genera", "k_bf_genera", "diagram-3", "tip_kpi_bf_genera"),
+      kpi("kpi_bf_families", "k_bf_families", "collection", "tip_kpi_bf_families")),
+    bslib::layout_columns(col_widths = c(7, 5),
+      chart_card("c_bf_tree", "t_bf_tree", "tip_bf_tree", height = "560px"),
+      bslib::card(class = "chart-card",
+                  bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_family")), info_icon("tip_bf_family")),
+                  bslib::card_body(shiny::uiOutput("bf_families")))),
+    bslib::card(bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_table"))), reactable::reactableOutput("bf_table"))
+  ),
+
   quality = function() bslib::page_fillable(
     fillable = FALSE, class = "stats-page",
     page_head("nav_quality", "sub_quality"),
@@ -200,6 +217,11 @@ stats_ui <- list(
 )
 
 # ---- helpers ---------------------------------------------------------------------------
+
+LOW_EFFORT_H <- 50  # hours of primate survey in a year below which its encounter rate is flagged
+# One iNaturalist photo per butterfly family (tools/fetch_species_images.R)
+BUTTERFLY_REP <- c(Nymphalidae = "Morpho helenor", Riodinidae = "Ancyluris meliboeus", Hesperiidae = "Pyrrhopyge papius",
+                   Lycaenidae = "Atlides inachus", Pieridae = "Phoebis argante", Papilionidae = "Battus polydamas")
 
 count_by <- function(d, ...) as.data.frame(dplyr::count(d, ...))
 top_species <- function(d, n = 12) names(utils::head(sort(table(d$binomial), decreasing = TRUE), n))
@@ -1080,17 +1102,62 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
 
   # ---------------- Primates ----------------
   mk <- shiny::reactive({ m <- src()$monkeys; m[!is.na(m$binomial), ] })
+  # Survey effort follows the year and month filters only: species filters change what was seen, not the time spent looking
+  pr_effort <- shiny::reactive({
+    e <- monkey_effort(db()$monkeys); y <- input$f_years
+    if (length(y) == 2) e <- e[e$year >= y[1] & e$year <= y[2], ]
+    if (length(input$f_months)) e <- e[e$month %in% as.integer(input$f_months), ]
+    e
+  })
+  output$c_pr_effort <- echarts4r::renderEcharts4r({
+    e <- pr_effort(); lang <- l(); if (!nrow(e)) return(empty_chart(lang))
+    yrs <- seq(min(e$year), max(e$year))  # years without monitoring stay on the axis as gaps
+    per <- function(f) vapply(yrs, function(y) f(e[e$year == y, ]), 0)
+    hours <- round(per(function(d) sum(d$hours, na.rm = TRUE)))
+    outings <- per(nrow)
+    empty <- per(function(d) sum(!d$sighted))
+    info <- sprintf("<b>%d</b><br>%s h · %d %s<br>%d %s", yrs, format(hours, big.mark = " ", trim = TRUE), outings, tr("outings", lang), empty, tr("no_sighting", lang))
+    e_raw(list(
+      grid = list(left = 44, right = 44, top = 40, bottom = 24, containLabel = TRUE),
+      legend = list(top = 0, textStyle = list(color = COL$muted, fontSize = 11)),
+      tooltip = list(trigger = "axis", formatter = htmlwidgets::JS(sprintf("function(p){ return %s[p[0].dataIndex]; }", js_array(info)))),
+      xAxis = list(type = "category", data = as.character(yrs), axisTick = list(show = FALSE)),
+      yAxis = list(list(type = "value", name = tr("hours", lang), splitLine = list(lineStyle = list(color = COL$line))),
+                   list(type = "value", name = tr("outings", lang), splitLine = list(show = FALSE))),
+      series = list(
+        list(type = "bar", name = tr("hours", lang), data = as.list(hours), barMaxWidth = 34, itemStyle = list(color = COL$green, borderRadius = c(3, 3, 0, 0))),
+        list(type = "line", name = tr("outings", lang), yAxisIndex = 1, data = as.list(outings), symbol = "circle", symbolSize = 7,
+             itemStyle = list(color = "#D9822B"), lineStyle = list(color = "#D9822B", width = 2)))))
+  })
+  output$pr_effort_note <- shiny::renderUI({
+    e <- pr_effort(); lang <- l(); if (!nrow(e)) return(NULL)
+    htmltools::span(class = "small text-muted", sprintf(tr("effort_summary", lang), nrow(e), length(unique(e$date)),
+      format(round(sum(e$hours, na.rm = TRUE)), big.mark = " "), round(100 * mean(!e$sighted)), sum(!is.na(e$hours))))
+  })
+  output$pr_rate_note <- shiny::renderUI({
+    e <- pr_effort(); e <- e[!is.na(e$hours), ]; lang <- l(); if (!nrow(e)) return(NULL)
+    h <- tapply(e$hours, e$year, sum); low <- names(h)[h < LOW_EFFORT_H]
+    htmltools::span(class = "small text-muted", tr("rate_note", lang), if (length(low)) paste0(" ", sprintf(tr("low_effort", lang), LOW_EFFORT_H, paste(low, collapse = ", "))))
+  })
   output$c_pr_rate <- echarts4r::renderEcharts4r({
-    m <- mk(); lang <- l(); m <- m[!is.na(m$year), ]; if (!nrow(m)) return(empty_chart(lang))
-    days <- tapply(m$date, m$year, function(d) length(unique(d)))
+    # only outings with a known duration, so sightings and hours cover the same outings
+    timed <- pr_effort(); timed <- timed[!is.na(timed$hours), ]
+    m <- mk(); lang <- l(); m <- m[m$outing %in% timed$outing, ]; if (!nrow(m)) return(empty_chart(lang))
+    hours <- tapply(timed$hours, timed$year, sum)
     sp <- top_species(m, 6)
     f <- count_by(m[m$binomial %in% sp, ], year, binomial)
-    f <- tidyr::complete(f, year = as.integer(names(days)), binomial = sp, fill = list(n = 0))
-    f$rate <- f$n / days[as.character(f$year)]; f$year <- as.character(f$year); f$lab <- spn()(f$binomial)
+    f <- tidyr::complete(f, year = as.integer(names(hours)), binomial = sp, fill = list(n = 0))
+    f$rate <- 10 * f$n / hours[as.character(f$year)]; f$year <- as.character(f$year); f$lab <- spn()(f$binomial)
     e <- f |> dplyr::group_by(lab) |> echarts4r::e_charts(year) |>
       echarts4r::e_line(rate, symbol = "circle", symbolSize = 8, lineStyle = list(width = 2)) |> e_bigal() |>
       e_tip(trigger = "axis", valueFormatter = htmlwidgets::JS("v => v.toFixed(2)")) |>
-      echarts4r::e_y_axis(nameTextStyle = list(align = "left"), name = tr("per_day", lang))
+      echarts4r::e_y_axis(nameTextStyle = list(align = "left"), name = tr("per_10h", lang))
+    # hollow points: too little effort for the rate to mean much
+    low <- names(hours)[hours < LOW_EFFORT_H]
+    e$x$opts$series <- lapply(e$x$opts$series, function(s) {
+      s$data <- lapply(s$data, function(p) { if (as.character(p$value[[1]]) %in% low) p$symbol <- "emptyCircle"; p })
+      s
+    })
     # legend: each species' photo as its marker
     e$x$opts$legend$data <- lapply(sort(unique(f$lab)), function(b) { img <- sp_img(f$binomial[match(b, f$lab)])
       list(name = b, icon = if (is.na(img)) e_icon("monkey") else paste0("image://", img)) })
@@ -1376,20 +1443,18 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
   output$c_tr_size <- echarts4r::renderEcharts4r({
     t <- tk(); lang <- l(); t <- t[!is.na(t$len) & !is.na(t$wid) & t$len < 40 & t$wid < 40, ]
     if (!nrow(t)) return(empty_chart(lang))
-    sp <- top_species(t[!t$verify, ], 7)
+    sp <- top_species(t, 7)
     pts <- function(d) lapply(seq_len(nrow(d)), function(i) c(d$len[i], d$wid[i]))
     # faint prints + one large, outlined print at each species' centroid (mean length × width)
-    ser <- lapply(seq_along(sp), function(k) { d <- t[!t$verify & t$binomial == sp[k], ]
+    ser <- lapply(seq_along(sp), function(k) { d <- t[t$binomial == sp[k], ]
       list(type = "scatter", name = spn()(sp[k]), symbol = e_icon(track_icon(sp[k])), symbolSize = 11,
            itemStyle = list(color = PAL[k], opacity = 0.25), data = pts(d),
            markPoint = list(symbol = e_icon(track_icon(sp[k])), symbolSize = 30,
                             itemStyle = list(color = PAL[k], opacity = 1, borderColor = COL$ink, borderWidth = 1.5),
                             label = list(show = FALSE),
                             data = list(list(name = tr("centroid", lang), coord = round(c(mean(d$len), mean(d$wid)), 1))))) })
-    oth <- t[!t$verify & !t$binomial %in% sp, ]; ver <- t[t$verify, ]
+    oth <- t[!t$binomial %in% sp, ]
     if (nrow(oth)) ser <- c(ser, list(list(type = "scatter", name = tr("other", lang), symbolSize = 7, itemStyle = list(color = OTHER_COL, opacity = 0.35), data = pts(oth))))
-    if (nrow(ver)) ser <- c(ser, list(list(type = "scatter", name = tr("to_verify", lang), symbol = "emptyCircle", symbolSize = 12,
-                                           itemStyle = list(color = "#C4502F", borderWidth = 2), data = pts(ver))))
     e_raw(list(
       grid = list(left = 40, right = 56, top = 36, bottom = 56, containLabel = TRUE),
       legend = list(bottom = 0, textStyle = list(color = COL$muted, fontSize = 10, fontStyle = "italic"), itemWidth = 14, itemHeight = 14),
@@ -1397,6 +1462,39 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
       xAxis = list(type = "value", name = tr("length_cm", lang), nameLocation = "end", splitLine = list(lineStyle = list(color = COL$line))),
       yAxis = list(type = "value", name = tr("width_cm", lang), nameTextStyle = list(align = "left"), splitLine = list(lineStyle = list(color = COL$line))),
       series = ser))
+  })
+
+  # ---------------- Butterflies ----------------
+  # A checklist without dates or places, so the sidebar filters don't apply. Subspecies count as one species.
+  bf_all <- shiny::reactive(db()$butterflies)
+  bf <- shiny::reactive({ b <- bf_all(); shiny::req(b); b[b$present, ] })
+  output$k_bf_species <- shiny::renderText(length(unique(bf()$binomial)))
+  output$k_bf_genera <- shiny::renderText(length(unique(bf()$genus)))
+  output$k_bf_families <- shiny::renderText(length(unique(stats::na.omit(bf()$family))))
+  output$c_bf_tree <- echarts4r::renderEcharts4r({
+    b <- bf(); b <- b[!duplicated(b$binomial) & !is.na(b$family), ]
+    b$subfamily[is.na(b$subfamily)] <- "—"
+    e_sunburst_tree(sunburst_tree(count_by(b, family, subfamily, genus), c("family", "subfamily", "genus")))
+  })
+  output$bf_families <- shiny::renderUI({
+    a <- bf_all(); shiny::req(a); lang <- l(); a <- a[!duplicated(paste(a$binomial, a$present)) & !is.na(a$family), ]
+    here <- table(a$family[a$present]); ref <- table(a$family[!duplicated(a$binomial)])
+    fams <- names(sort(here, decreasing = TRUE))
+    htmltools::div(class = "bf-families", lapply(fams, function(f) htmltools::div(class = "bf-family",
+      sp_avatar(unname(BUTTERFLY_REP[f]), size = 52, family = f),
+      htmltools::div(class = "bf-body",
+        htmltools::div(htmltools::tags$b(f), htmltools::span(class = "small text-muted", sprintf(" · %d %s %d", here[[f]], tr("bf_of", lang), ref[[f]]))),
+        htmltools::div(class = "wxs-bar", htmltools::span(style = sprintf("width:%.0f%%;background:%s", 100 * here[[f]] / ref[[f]], COL$green)))))))
+  })
+  output$bf_table <- reactable::renderReactable({
+    b <- bf(); lang <- l()
+    d <- data.frame(family = b$family, subfamily = b$subfamily, species = b$binomial, subspecies = b$subspecies, previous = b$previous)
+    d <- d[order(d$family, d$species), ]
+    names(d) <- vapply(c("family", "bf_subfamily", "species", "bf_subspecies", "bf_previous"), tr, "", lang = lang)
+    link <- function(value) htmltools::tags$a(href = paste0("https://www.inaturalist.org/taxa/search?q=", utils::URLencode(value, reserved = TRUE)),
+                                              target = "_blank", rel = "noopener", htmltools::tags$i(value))
+    reactable::reactable(d, searchable = TRUE, compact = TRUE, striped = TRUE, defaultPageSize = 15, language = rt_lang(lang),
+                         columns = stats::setNames(list(reactable::colDef(cell = link, minWidth = 200)), names(d)[3]))
   })
 
   # ---------------- Data quality ----------------
