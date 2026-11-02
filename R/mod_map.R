@@ -1,4 +1,4 @@
-# Landing page: satellite map + floating toolbox (basemap, layers, colour by, time animation) + camera placement drawer.
+# Landing page: satellite map + floating toolbox (basemap, layers, colour by, time animation).
 
 COLOR_BY <- c("source", "species", "class", "family", "trail", "moon", "hour", "year", "date", "prec")
 OTHER_COL <- "#B8B3A3"
@@ -20,15 +20,17 @@ map_ui <- function() {
         id = "toolbox", open = FALSE, multiple = TRUE,
         bslib::accordion_panel(
           tt("layers"), value = "layers", icon = bsicons::bs_icon("layers"),
-          tip(shiny::radioButtons("basemap", NULL, inline = TRUE, choiceNames = list(tt("base_sat"), tt("base_topo")),
-                                  choiceValues = c("sat", "topo")), "tip_basemap", "right"),
+          htmltools::div(class = "base-row",
+            tip(shiny::radioButtons("basemap", NULL, inline = TRUE, choiceNames = list(tt("base_sat"), tt("base_topo")),
+                                    choiceValues = c("sat", "topo")), "tip_basemap", "right"),
+            tip(htmltools::div(class = "btn-3d", shiny::checkboxInput("lyr_3d", "3D", FALSE)), "tip_lyr_3d", "right")),
           src_sw("photo"), src_sw("monkey"), src_sw("herp"), src_sw("track"),
           htmltools::hr(),
           sw("lyr_trails", "trails", "tip_lyr_trails"),
           sw("lyr_bal_names", "balise_names", "tip_lyr_bal_names", value = FALSE),
+          sw("lyr_cam_names", "camera_names", "tip_lyr_cam_names", value = FALSE),
           sw("lyr_balises", "balises", "tip_lyr_balises", value = FALSE),
           sw("lyr_heat", "heatmap", "tip_lyr_heat", value = TRUE),
-          sw("lyr_3d", "view_3d", "tip_lyr_3d", value = FALSE),
           htmltools::hr(),
           tip(shiny::selectInput("color_by", tt("color_by"), choices = stats::setNames(COLOR_BY, vapply(paste0("cb_", COLOR_BY), tr, "")),
                                  selectize = FALSE), "tip_color_by", "right")
@@ -44,26 +46,11 @@ map_ui <- function() {
                                     choiceNames = list(tt("anim_cumulative"), tt("anim_month")),
                                     choiceValues = c("cum", "month")), "tip_anim_mode")
           )
-        ),
-        bslib::accordion_panel(
-          tt("cameras"), value = "cams", icon = bsicons::bs_icon("camera"),
-          htmltools::p(class = "small text-muted", tt("cams_help_short")),
-          tip(htmltools::tags$button(class = "btn btn-primary btn-sm w-100", `data-toggle-drawer` = "1",
-                                     bsicons::bs_icon("geo-alt"), tt("place_cameras")), "tip_place_cameras")
         )
       )
     ),
     shiny::uiOutput("map_legend"),
-    htmltools::div(class = "glass map-count", shiny::uiOutput("map_count", inline = TRUE)),
-    shiny::uiOutput("placing_banner"),
-    htmltools::div(
-      class = "glass drawer",
-      htmltools::div(class = "drawer-head",
-                     htmltools::h6(bsicons::bs_icon("camera"), tt("camera_stations")),
-                     tip(htmltools::tags$button(class = "btn-close", `data-toggle-drawer` = "1"), "tip_close")),
-      htmltools::p(class = "small text-muted", tt("cams_help")),
-      shiny::uiOutput("cam_list")
-    )
+    htmltools::div(class = "glass map-count", shiny::uiOutput("map_count", inline = TRUE))
   )
 }
 
@@ -207,27 +194,7 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
       return()
     }
     o$col <- rec_col(o)
-    # Camera photos: one bubble per station (x colour category when colouring by something else), sized by photos
-    ph <- o[o$source == "photo", ]
-    if (nrow(ph)) {
-      grp <- if (by == "source") ph$station else paste(ph$station, ph$col)
-      s <- do.call(rbind, lapply(split(ph, grp), function(d) {
-        top <- utils::head(sort(table(d$binomial), decreasing = TRUE), 5)
-        data.frame(station = d$station[1], lat = d$lat[1], lon = d$lon[1], col = d$col[1], n = nrow(d),
-                   sp = length(unique(stats::na.omit(d$binomial))),
-                   top = paste(sprintf("<li><i>%s</i> <span>%d</span></li>", nm(names(top)), as.integer(top)), collapse = ""))
-      }))
-      # fan out same-station bubbles so each category stays visible
-      k <- stats::ave(seq_len(nrow(s)), s$station, FUN = seq_along) - 1
-      s$lat <- s$lat + ifelse(k > 0, 0.00018 * sin(k * 2.4), 0); s$lon <- s$lon + ifelse(k > 0, 0.00018 * cos(k * 2.4), 0)
-      p <- leaflet::addCircleMarkers(p, s$lon, s$lat, radius = 6 + 3 * sqrt(s$n / 10), color = "#FFFFFF", weight = 2,
-                                     fillColor = s$col, fillOpacity = 0.9, group = "obs",
-                                     label = sprintf("%s · %d %s", s$station, s$n, tr("photos", l)),
-                                     popup = sprintf("<div class='pop'><div><div class='pop-src' style='--c:%s'>%s %s</div><b>%s</b> · %d %s · %d %s<ul class='pop-top'>%s</ul></div></div>",
-                                                     SOURCE_COL[["photo"]], as.character(html_icon("camera")), tr("src_photo", l), s$station,
-                                                     s$n, tr("photos", l), s$sp, tr("species_n", l), s$top))
-    }
-    d <- o[o$source != "photo", ]
+    d <- o
     if (nrow(d)) {
       # shape cue besides colour: tracks = hollow ring, direct observations = filled dot
       tr_ <- d$source == "track"
@@ -265,10 +232,9 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
   output$map_count <- shiny::renderUI({
     o <- map_obs(); l <- lang()
     t <- if (isTRUE(input$anim_on) && !is.null(input$anim_t)) htmltools::span(class = "count-date", paste(tr(sprintf("m%02d", as.integer(format(input$anim_t, "%m"))), l), format(input$anim_t, "%Y")))
-    # photos whose camera has no position yet are invisible: say so and offer the fix
+    # photos whose camera has no position yet are invisible: say so
     hidden <- if (isTRUE(input$lyr_photo)) sum(obs()$source == "photo" & is.na(obs()$lat)) else 0
-    hint <- if (hidden > 0) htmltools::tags$a(class = "count-hint", href = "#", `data-toggle-drawer` = "1", onclick = "return false;",
-                                              bsicons::bs_icon("camera"), sprintf(tr("photos_hidden", l), format(hidden, big.mark = " ")))
+    hint <- if (hidden > 0) htmltools::span(class = "count-hint", bsicons::bs_icon("camera"), sprintf(tr("photos_hidden", l), format(hidden, big.mark = " ")))
     htmltools::tagList(t, htmltools::tags$b(format(nrow(o), big.mark = " ")), tr("records", l), " · ",
                        htmltools::tags$b(length(unique(stats::na.omit(o$binomial)))), tr("species_n", l), hint)
   })
@@ -279,80 +245,13 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
     if (all(is.finite(r))) shiny::updateSliderInput(session, "anim_t", min = r[1], max = r[2], value = r[1])
   })
 
-  # ---- camera placement --------------------------------------------------------------
-  placing <- shiny::reactiveVal(NULL)
-
-  cam_counts <- shiny::reactive({
-    tb <- sort(table(db()$photos$camera), decreasing = TRUE)
-    data.frame(camera_id = names(tb), n = as.integer(tb))
-  })
-
-  output$cam_list <- shiny::renderUI({
-    cc <- cam_counts(); st <- stations(); l <- lang(); pl <- placing()
-    rows <- lapply(seq_len(nrow(cc)), function(i) {
-      id <- cc$camera_id[i]; placed <- id %in% st$camera_id
-      js <- sprintf("Shiny.setInputValue('%s', %s, {priority:'event'})", "%s", jsonlite::toJSON(id, auto_unbox = TRUE))
-      htmltools::div(
-        class = paste("cam-row", if (identical(pl, id)) "active"),
-        htmltools::span(class = paste("cam-dot", if (placed) "on"), title = tr(if (placed) "placed" else "unplaced", l)),
-        htmltools::span(class = "cam-name", id),
-        htmltools::span(class = "cam-n", cc$n[i]),
-        tip(htmltools::tags$button(class = "btn btn-icon", onclick = sprintf(js, "cam_place"), bsicons::bs_icon("crosshair")),
-            if (placed) "tip_cam_move" else "tip_cam_place"),
-        if (placed) bslib::popover(
-          # native title: a bslib tooltip nested in a popover trigger swallows the click
-          htmltools::tags$button(class = "btn btn-icon danger", title = tr("tip_cam_delete", l), bsicons::bs_icon("trash3")),
-          htmltools::p(class = "mb-2 small", tt("confirm_delete")),
-          htmltools::tags$button(class = "btn btn-danger btn-sm", onclick = sprintf(js, "cam_delete"), tt("delete")),
-          title = id
-        )
-      )
-    })
-    htmltools::div(class = "cam-list", rows)
-  })
-
-  shiny::observeEvent(input$cam_place, {
-    placing(input$cam_place)
-    session$sendCustomMessage("placing", TRUE)
-  })
-  output$placing_banner <- shiny::renderUI({
-    id <- placing(); if (is.null(id)) return(NULL)
-    htmltools::div(class = "glass placing-banner", bsicons::bs_icon("crosshair"),
-                   htmltools::span(sprintf(tr("click_to_place", lang()), id)),
-                   htmltools::tags$button(class = "btn btn-sm btn-outline-secondary",
-                                          onclick = "Shiny.setInputValue('cam_cancel', Date.now())", tt("cancel")))
-  })
-  shiny::observeEvent(input$cam_cancel, { placing(NULL); session$sendCustomMessage("placing", FALSE) })
-
-  save_stations <- function(st) {
-    ok <- tryCatch({ write_stations(st); TRUE }, error = function(e) {
-      shiny::showNotification(paste(tr("save_failed", lang()), conditionMessage(e)), type = "error", duration = 8); FALSE })
-    if (ok) stations(st)
-  }
-
-  shiny::observeEvent(input$map_click, {
-    id <- placing(); if (is.null(id)) return()
-    st <- stations()
-    st <- st[st$camera_id != id, ]
-    st <- rbind(st, data.frame(camera_id = id, lat = round(input$map_click$lat, 6), lon = round(input$map_click$lng, 6),
-                               set_at = format(Sys.time(), "%Y-%m-%d %H:%M")))
-    save_stations(st)
-    placing(NULL); session$sendCustomMessage("placing", FALSE)
-    shiny::showNotification(sprintf(tr("cam_saved", lang()), id), type = "message", duration = 3)
-  })
-
-  shiny::observeEvent(input$cam_delete, {
-    save_stations(stations()[stations()$camera_id != input$cam_delete, ])
-    shiny::showNotification(sprintf(tr("cam_deleted", lang()), input$cam_delete), duration = 3)
-  })
-
-  # Station pins (visible while the photos layer is on)
+  # Camera names: an option, drawn like the marker names but in the camera colour
   shiny::observe({
     st <- stations()
     p <- leaflet::leafletProxy("map") |> leaflet::clearGroup("stations")
-    if (nrow(st) && isTRUE(input$lyr_photo))
-      leaflet::addCircleMarkers(p, st$lon, st$lat, radius = 3, color = COL$green_dk, weight = 1.5, fillColor = "#FFFFFF",
-                                fillOpacity = 1, group = "stations", label = st$camera_id,
-                                labelOptions = leaflet::labelOptions(permanent = TRUE, direction = "right", className = "cam-label"))
+    if (nrow(st) && isTRUE(input$lyr_cam_names))
+      leaflet::addCircleMarkers(p, st$lon, st$lat, radius = 3, stroke = FALSE, fillColor = "#E8C547", fillOpacity = 1,
+                                group = "stations", label = st$camera_id,
+                                labelOptions = leaflet::labelOptions(permanent = TRUE, direction = "top", offset = c(0, -2), className = "cam-label"))
   })
 }

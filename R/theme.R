@@ -6,6 +6,8 @@ COL <- list(
   muted = "#6B7565", line = "#E4DCC8", ochre = "#C8A24A", sage = "#8FA88A"
 )
 PAL <- c("#2F7D32", "#D9822B", "#1F7FA8", "#C9A227", "#8E4C9E", "#6E8B1E", "#3C4FA0", "#C4502F")
+# Butterfly families, on the page and in its charts
+BF_COL <- c(Nymphalidae = PAL[1], Riodinidae = PAL[2], Hesperiidae = PAL[3], Lycaenidae = PAL[4], Pieridae = PAL[5], Papilionidae = PAL[6])
 
 # Fixed entity -> colour (colour follows the entity, never its rank)
 SOURCE_COL <- c(photo = PAL[1], monkey = PAL[2], herp = PAL[3], track = PAL[8])

@@ -7,6 +7,23 @@ near <- function(a, b, tol = 1e-3) isTRUE(all(abs(a - b) < tol))
 ll <- utm_to_lonlat(230108, 9940583)
 stopifnot(near(ll$lat, -0.53708, 1e-4), near(ll$lon, -77.42483, 1e-4))
 stopifnot(identical(norm_code(c("PNS13", "Bam 3", "SAL 1", "300 m de la Y")), c("SAL 13", "BAM 3", "SAL 1", NA)))
+stopifnot(identical(norm_code(c("PIA 24", "PIA 25", "PIA 3")), c("PIA 1", "PIA 2", "PIA 3")))
+
+# partner camera list: both dash styles and an optional colon; other lines are ignored
+pc <- parse_cameras(c("UBICACION", "C1 : 18 M 229000 9940000  - Altura: 900 m", "Rail Cam: 18 M 229100 9940100 – Altura: 910 m", "C5: 18 M 229200 9940200 – Altura 920 m"))
+stopifnot(identical(pc$camera_id, c("C1", "RAIL CAM", "C5")), identical(pc$alt, c(900, 910, 920)), near(pc$lat[1], utm_to_lonlat(229000, 9940000)$lat, 1e-5))
+# photos scatter around their camera the same way each time, thinning outward, none past the cap
+set.seed(42); sd1 <- scatter_camera(rep(-0.54, 5000), rep(-77.42, 5000))
+set.seed(42); sd2 <- scatter_camera(rep(-0.54, 5000), rep(-77.42, 5000))
+sdm <- sqrt((sd1$lat + 0.54)^2 + (sd1$lon + 77.42)^2) * 111320
+stopifnot(identical(sd1, sd2), max(sdm) <= 75, mean(sdm <= 50) > 0.93, mean(sdm <= 50) < 0.98, mean(sdm <= 12.5) > 3 * mean(sdm > 37.5 & sdm <= 50))
+stopifnot(all(is.na(scatter_camera(NA_real_, NA_real_)$lat)))
+
+# primate trend index: starts at 100, a constant rate stays flat, a falling rate falls, zero-count years are fine
+ti <- trend_index(c(10, 10, 10, 10), c(100, 100, 100, 100), 2015:2018)
+stopifnot(near(ti$trend, rep(100, 4), 1e-3), near(ti$index, rep(100, 4), 1e-3))
+ti <- trend_index(c(20, 10, 0, 5), c(100, 100, 100, 100), 2015:2018)
+stopifnot(near(ti$trend[1], 100, 1e-6), ti$trend[4] < ti$trend[1], ti$index[3] == 0, all(ti$trend > 0))
 
 # dates and times
 stopifnot(identical(as_date_any(c("41624", "06//12/2023", "2023-12-06", "?")),
@@ -47,6 +64,21 @@ for (p in names(cats)) for (lg in c("es", "en")) {
 }
 stopifnot(trv("Llena", "moon", "en") == "Full", trv("unknown value", "moon", "en") == "unknown value")
 
+# butterfly tree and grid: species vs subspecies counts, largest first, unnamed-only families left out of the grid
+bfx <- data.frame(family = c("A", "A", "A", "B", "C"), subfamily = c("S", "S", NA, "T", "U"), genus = c("G", "G", "H", "K", "L"),
+                  binomial = c("G x", "G x", "H y", "K z", "L w"), subspecies = c("a", "b", NA, NA, NA), present = c(TRUE, TRUE, TRUE, TRUE, FALSE))
+bt <- bf_tree(bfx, c(A = "#111111", B = "#222222"))
+stopifnot(identical(vapply(bt, `[[`, "", "name"), c("A", "B")), bt[[1]]$n == 2, bt[[1]]$v == 3, bt[[1]]$kids[[1]]$name == "S",
+          bt[[1]]$kids[[1]]$kids[[1]]$kids[[1]]$n == 2)
+bg <- bf_grid(bfx, c(A = "#111111", B = "#222222"))
+stopifnot(identical(vapply(bg, `[[`, "", "name"), c("A", "B")), bg[[1]]$subs[[1]]$obs == "1")
+bfx2 <- data.frame(family = "A", subfamily = c("S", "T"), genus = "G", binomial = "G x", subspecies = c("a", "b"), present = c(FALSE, TRUE))
+bg2 <- bf_grid(bfx2, c(A = "#111111"))
+stopifnot(length(bg2[[1]]$subs) == 1, bg2[[1]]$subs[[1]]$name == "T", bg2[[1]]$subs[[1]]$obs == "1")
+
+bb <- bf_branch(bfx)
+stopifnot(bb$name == "Lepidoptera", length(bb$children) == 2, is.null(bb$children[[1]]$collapsed), is.null(bb$children[[1]]$children[[1]]$collapsed), bb$children[[1]]$children[[1]]$children[[1]]$inv)
+
 # real data (skipped if the xlsx folder is absent)
 if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
   db <- load_db()
@@ -54,6 +86,17 @@ if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
   stopifnot(nrow(db$balises) == 230, !anyNA(db$balises$trail), !anyNA(db$balises$alt), all(db$balises$lat > -0.6 & db$balises$lat < -0.49))
   o <- build_obs(db, read_stations())
   stopifnot(nrow(o) == nrow(db$photos) + sum(db$monkeys$sighting) + nrow(db$herps) + nrow(db$tracks))
+  # camera positions: photos of placed cameras get a position, the others stay off the map; older files without altitude still read
+  st <- read_stations(); ph0 <- o[o$source == "photo", ]
+  stopifnot(identical(!is.na(ph0$lat), ph0$station %in% st$camera_id))
+  if (nrow(st)) stopifnot(sum(!is.na(st$alt)) == 14, st$lat > -0.6, st$lat < -0.49)
+  ld <- LOCAL_DIR; LOCAL_DIR <- tempdir(); writeLines(c("camera_id,lat,lon,set_at", "X,-0.5,-77.4,2026"), file.path(LOCAL_DIR, STATIONS))
+  old_st <- read_stations(); LOCAL_DIR <- ld
+  stopifnot(nrow(old_st) == 1, is.na(old_st$alt))
+  # herp class follows the taxonomic order; blank families are filled from the genus
+  ho <- db$fam$order[match(db$herps$family, db$fam$family)]
+  stopifnot(!any(db$herps$class %in% "Anfibio" & ho %in% "Squamata"), !any(db$herps$class %in% "Reptil" & ho %in% c("Anura", "Caudata", "Gymnophiona")),
+            !any(!is.na(db$herps$binomial) & is.na(db$herps$family)), all(is.na(db$herps$class) == (is.na(db$herps$family) & is.na(db$herps$binomial))))
   # v1.4: survey effort, points, activities, butterflies
   ef <- monkey_effort(db$monkeys)
   stopifnot(sum(ef$year == 2015) == 108, abs(sum(ef$hours, na.rm = TRUE) - 3240) < 10)

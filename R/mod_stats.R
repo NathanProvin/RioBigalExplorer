@@ -14,10 +14,10 @@ chart_card <- function(id, key, info = NULL, height = "320px", ..., footer = NUL
     if (!is.null(footer)) bslib::card_footer(footer)
   )
 }
-kpi <- function(key, id, icon, info) {
+kpi <- function(key, id, icon, info, solid = FALSE) {
   bslib::value_box(title = tip(tt(key), info, "bottom"), value = shiny::textOutput(id, inline = TRUE),
-                   showcase = bsicons::bs_icon(icon), showcase_layout = "left center", class = "kpi",
-                   theme = bslib::value_box_theme(bg = COL$surface, fg = COL$ink))
+                   showcase = bsicons::bs_icon(icon), showcase_layout = "left center", class = paste("kpi", if (solid) "kpi-solid"),
+                   theme = if (solid) bslib::value_box_theme(bg = COL$green_dk, fg = COL$cream) else bslib::value_box_theme(bg = COL$surface, fg = COL$ink))
 }
 page_head <- function(key, sub) htmltools::div(class = "page-head", htmltools::h2(tt(key)), htmltools::p(tt(sub)))
 info_icon <- function(key) tip(htmltools::span(class = "info", bsicons::bs_icon("info-circle")), key)
@@ -39,27 +39,21 @@ clock_legend <- htmltools::div(class = "clock-legend",
 stats_ui <- list(
   panorama = function() bslib::page_fillable(
     fillable = FALSE, class = "stats-page",
-    page_head("nav_overview", "sub_overview"),
     bslib::layout_columns(
-      col_widths = c(4, 8), fill = FALSE,
-      bslib::layout_column_wrap(width = 1, fill = FALSE, class = "kpi-stack", gap = ".75rem",
-        kpi("kpi_records", "k_records", "collection", "tip_kpi_records"),
-        kpi("kpi_species", "k_species", "flower1", "tip_kpi_species"),
-        kpi("kpi_events", "k_events", "camera", "tip_kpi_events"),
-        kpi("kpi_threat", "k_threat", "shield-exclamation", "tip_kpi_threat")),
+      col_widths = c(5, 7), fill = FALSE, class = "overview-top",
+      bslib::layout_column_wrap(width = 1 / 2, fill = FALSE, class = "kpi-square", gap = ".75rem",
+        kpi("kpi_records", "k_records", "collection", "tip_kpi_records", solid = TRUE),
+        kpi("kpi_species", "k_species", "flower1", "tip_kpi_species", solid = TRUE),
+        kpi("kpi_events", "k_events", "camera", "tip_kpi_events", solid = TRUE),
+        kpi("kpi_threat", "k_threat", "shield-exclamation", "tip_kpi_threat", solid = TRUE)),
       bslib::card(class = "podium-card",
         bslib::card_header(htmltools::span(class = "card-title", tt("t_podium")), info_icon("tip_podium")),
         shiny::uiOutput("podium"))
     ),
-    bslib::layout_columns(
-      col_widths = c(6, 6),
-      chart_card("c_accum", "t_accum", "tip_accum", height = "380px", footer = shiny::uiOutput("accum_note")),
-      chart_card("c_sunburst", "t_sunburst", "tip_sunburst", height = "520px",
-                 head = seg("taxo_mode", c("taxo_tree", "taxo_sunburst"), c("tree", "sunburst")))
-    ),
+    htmltools::tagAppendAttributes(chart_card("c_tree", "t_sunburst", "tip_sunburst", height = "1000px"), class = "tree-card"),
     bslib::layout_columns(
       col_widths = c(7, 5),
-      chart_card("c_discovery", "t_discovery", "tip_discovery", height = "320px", footer = shiny::uiOutput("newcomers")),
+      chart_card("c_discovery", "t_discovery", "tip_discovery", height = "400px", footer = shiny::uiOutput("newcomers")),
       chart_card("c_trail_sim", "t_trail_sim", "tip_trail_sim", height = "400px")
     ),
     chart_card("c_elev", "t_elev", "tip_elev", height = "300px", head = shiny::uiOutput("elev_pick", inline = TRUE),
@@ -138,7 +132,8 @@ stats_ui <- list(
     page_head("nav_primates", "sub_primates"),
     chart_card("c_pr_effort", "t_pr_effort", "tip_pr_effort", height = "300px", footer = shiny::uiOutput("pr_effort_note")),
     bslib::layout_columns(col_widths = c(7, 5),
-                          chart_card("c_pr_rate", "t_pr_rate", "tip_pr_rate", footer = shiny::uiOutput("pr_rate_note")),
+                          chart_card("c_pr_rate", "t_pr_rate", "tip_pr_rate", footer = shiny::uiOutput("pr_rate_note"),
+                                     head = tip(bslib::input_switch("pr_norm", tt("normalize"), FALSE), "tip_pr_norm")),
                           chart_card("c_pr_trail", "t_pr_trail", "tip_pr_trail")),
     bslib::layout_columns(col_widths = c(6, 6),
                           chart_card("c_pr_group", "t_pr_group", "tip_pr_group", height = "340px"),
@@ -189,17 +184,23 @@ stats_ui <- list(
 
   butterflies = function() bslib::page_fillable(
     fillable = FALSE, class = "stats-page",
-    page_head("nav_butterflies", "sub_butterflies"),
-    htmltools::div(class = "effort-warning", bsicons::bs_icon("info-circle"), tt("bf_note")),
-    bslib::layout_column_wrap(width = "200px", fill = FALSE,
-      kpi("kpi_bf_species", "k_bf_species", "bug", "tip_kpi_bf_species"),
-      kpi("kpi_bf_genera", "k_bf_genera", "diagram-3", "tip_kpi_bf_genera"),
-      kpi("kpi_bf_families", "k_bf_families", "collection", "tip_kpi_bf_families")),
-    bslib::layout_columns(col_widths = c(7, 5),
-      chart_card("c_bf_tree", "t_bf_tree", "tip_bf_tree", height = "560px"),
-      bslib::card(class = "chart-card",
-                  bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_family")), info_icon("tip_bf_family")),
-                  bslib::card_body(shiny::uiOutput("bf_families")))),
+    htmltools::div(class = "bf-header",
+      htmltools::div(class = "bf-warn", bsicons::bs_icon("info-circle"), tt("bf_note")),
+      lapply(c("species", "genera", "families"), function(k) tip(htmltools::div(class = "bf-stat",
+        htmltools::tags$b(shiny::textOutput(paste0("k_bf_", k), inline = TRUE)), htmltools::tags$small(tt(paste0("kpi_bf_", k)))),
+        paste0("tip_kpi_bf_", k), "bottom"))),
+    bslib::card(class = "chart-card",
+                bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_tree")), info_icon("tip_bf_tree")),
+                bslib::card_body(htmltools::div(id = "bf_crumbs"), htmltools::div(id = "bf_treemap"))),
+    bslib::card(class = "chart-card",
+                bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_family")), info_icon("tip_bf_family")),
+                bslib::card_body(shiny::uiOutput("bf_families"))),
+    bslib::card(class = "chart-card",
+                bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_grid")),
+                                   htmltools::span(class = "bf-legend", htmltools::span(htmltools::tags$i(), tt("bf_seen")),
+                                                   htmltools::span(htmltools::tags$i(class = "off"), tt("bf_unseen"))),
+                                   info_icon("tip_bf_grid")),
+                bslib::card_body(htmltools::div(id = "bf_chips"), htmltools::div(id = "bf_grid"))),
     bslib::card(bslib::card_header(htmltools::span(class = "card-title", tt("t_bf_table"))), reactable::reactableOutput("bf_table"))
   ),
 
@@ -218,10 +219,11 @@ stats_ui <- list(
 
 # ---- helpers ---------------------------------------------------------------------------
 
-LOW_EFFORT_H <- 50  # hours of primate survey in a year below which its encounter rate is flagged
+NORM_MIN_RECORDS <- 10  # fewer primate records than this can't support a trend line
+LOW_EFFORT_H <- 50# hours of primate survey in a year below which its encounter rate is flagged
 # One iNaturalist photo per butterfly family (tools/fetch_species_images.R)
 BUTTERFLY_REP <- c(Nymphalidae = "Morpho helenor", Riodinidae = "Ancyluris meliboeus", Hesperiidae = "Pyrrhopyge papius",
-                   Lycaenidae = "Atlides inachus", Pieridae = "Phoebis argante", Papilionidae = "Battus polydamas")
+                   Lycaenidae = "Atlides inachus",Pieridae = "Phoebis argante", Papilionidae = "Battus polydamas")
 
 count_by <- function(d, ...) as.data.frame(dplyr::count(d, ...))
 top_species <- function(d, n = 12) names(utils::head(sort(table(d$binomial), decreasing = TRUE), n))
@@ -241,7 +243,6 @@ empty_chart <- function(l) no_axes(echarts4r::e_charts() |> echarts4r::e_title(t
 grid_set <- function(e, ...) { e$x$opts$grid[[1]] <- utils::modifyList(e$x$opts$grid[[1]], list(...)); e }
 no_axes <- function(e) { e$x$opts$xAxis <- NULL; e$x$opts$yAxis <- NULL; e }
 cat_axis <- function(e, rotate = 0) echarts4r::e_x_axis(e, axisLabel = list(rotate = rotate, interval = 0), axisTick = list(show = FALSE))
-dashed_series <- function(e, idx) { for (i in idx) e$x$opts$series[[i]]$lineStyle <- list(type = "dashed", width = 2); e }
 heat_colors <- c("#F2EEDF", "#B9D3AE", "#6FA36A", "#2F7D32", "#12301B")
 italic_axis <- list(fontStyle = "italic", fontSize = 11, interval = 0)
 
@@ -488,13 +489,14 @@ MOON_LIT_COL <- local({ lit <- (1 - cos(2 * pi * (0:7) / 8)) / 2
 HOUR_RAMP <- grDevices::colorRampPalette(c("#2B3A67", "#34477A", "#D9822B", "#E8C547", "#E8C547", "#E8C547", "#D9822B", "#34477A", "#2B3A67"))(24)
 
 # Taxonomic tree (Linnaean hierarchy, not a phylogeny with branch lengths): Class > Order > Family > Genus > Species
-taxo_tree <- function(o, lang, nm = identity) {
+taxo_tree <- function(o, lang, nm = identity, bf = NULL) {
   o <- o[!is.na(o$binomial) & !is.na(o$class), ]
-  if (!nrow(o)) return(empty_chart(lang))
+  if (!nrow(o) && is.null(bf)) return(empty_chart(lang))
   o$order[is.na(o$order)] <- "?"; o$family[is.na(o$family)] <- "?"
   f <- count_by(o, class, order, family, genus, binomial)
   lab <- nm  # `nm` is reused below for node names
   ccol <- c("Mamífero" = PAL[1], "Anfibio" = PAL[3], "Reptil" = PAL[8])
+  labels <- list(reg = tr("records", lang), sp = tr("species_n", lang), inv = tr("bf_inventory", lang), genus = tr("bf_genus_photo", lang))
   keys <- c("class", "order", "family", "genus", "binomial")
   node <- function(d, lv, col) unname(lapply(split(d, d[[keys[lv]]]), function(s) {
     nm <- s[[keys[lv]]][1]; n <- sum(s$n)
@@ -502,22 +504,31 @@ taxo_tree <- function(o, lang, nm = identity) {
     if (lv == 5) {
       iu <- if (!is.null(SPECIES_MEDIA$iucn)) SPECIES_MEDIA$iucn[match(nm, SPECIES_MEDIA$binomial)] else NA
       thr <- isTRUE(iu %in% c(IUCN_THREAT, "NT"))
-      return(list(name = lab(nm), key = nm, value = n, symbolSize = 4 + 1.6 * sqrt(n)^0.8,
-                  itemStyle = list(color = col2, borderColor = if (thr) IUCN_COL[[iu]] else col2, borderWidth = if (thr) 3 else 1),
-                  label = list(show = FALSE), emphasis = list(label = list(show = TRUE, fontStyle = "italic", fontSize = 10, color = COL$ink))))
+      img <- sp_img(nm)
+      return(c(list(name = lab(nm), key = nm, value = n, symbolSize = 4 + 1.6 * sqrt(n)^0.8,
+                    itemStyle = list(color = col2, borderColor = if (thr) IUCN_COL[[iu]] else col2, borderWidth = if (thr) 3 else 1),
+                    label = list(show = TRUE, fontStyle = "italic", fontSize = 9, color = COL$ink)),
+               if (!is.na(img)) list(img = img)))
     }
     list(name = if (lv == 1) trv(nm, "cls", lang) else nm, value = n, itemStyle = list(color = col2),
          label = list(show = lv != 4, fontSize = c(12, 10, 9, 8)[lv], fontWeight = if (lv <= 2) 600 else 400, color = col2),
          children = node(s, lv + 1, col2))
   }))
-  tree <- list(name = "RioBigal", itemStyle = list(color = COL$green_dk), label = list(show = FALSE), children = node(f, 1, COL$green))
+  branches <- if (nrow(f)) node(f, 1, COL$green) else list()
+  if (!is.null(bf)) branches <- c(branches, list(list(name = trv("Insecto", "cls", lang), itemStyle = list(color = BF_TREE_COL),
+    label = list(show = TRUE, fontSize = 12, fontWeight = 600, color = BF_TREE_COL), inv = TRUE, n = bf$n, children = list(bf))))
+  tree <- list(name = "RioBigal", itemStyle = list(color = COL$green_dk), label = list(show = FALSE), children = branches)
   e <- e_raw(list(
-    tooltip = list(trigger = "item", formatter = htmlwidgets::JS("function(p){ return '<b>' + p.name + '</b><br>' + p.value + ' reg.'; }")),
+    tooltip = list(trigger = "item", confine = TRUE, extraCssText = "text-align:center;",
+                   formatter = htmlwidgets::JS(sprintf("bigal.treeTip(%s)", jsonlite::toJSON(labels, auto_unbox = TRUE)))),
     series = list(list(type = "tree", data = list(tree), layout = "radial", symbol = "circle", symbolSize = 6, roam = TRUE,
+                       top = "15%", bottom = "15%", left = "15%", right = "15%",  # room for the species names outside the circle
                        initialTreeDepth = -1, expandAndCollapse = TRUE, animationDuration = 400,
                        lineStyle = list(color = "#CFC6AE", width = 1, curveness = 0.4),
-                       label = list(fontSize = 9, color = COL$muted), emphasis = list(focus = "ancestor")))))
-  on_click(e, "function(p){ if (p.data && !p.data.children) Shiny.setInputValue('sunburst_click', p.data.key || p.name, {priority: 'event'}); }")
+                       label = list(fontSize = 9, color = COL$muted), emphasis = list(focus = "ancestor"),
+                       labelLayout = list(hideOverlap = TRUE),  # about 750 leaves: overlapping names would merge into a solid band
+                       blur = list(itemStyle = list(opacity = 0.55), lineStyle = list(opacity = 0.55), label = list(opacity = 0.6))))))
+  on_click(e, "function(p){ if (p.data && !p.data.children && !p.data.inv) Shiny.setInputValue('sunburst_click', p.data.key || p.name, {priority: 'event'}); }")
 }
 
 # First record of each species through time (all sources), with photo markers for recent & threatened species
@@ -529,22 +540,23 @@ discovery_chart <- function(o, lang, nm = identity) {
   f$cum <- seq_len(nrow(f))
   img <- sp_img(f$binomial)
   iu <- SPECIES_MEDIA$iucn[match(f$binomial, SPECIES_MEDIA$binomial)]
-  show <- !is.na(img) & (seq_len(nrow(f)) > nrow(f) - 8 | iu %in% IUCN_THREAT)
-  info <- sprintf("<b><i>%s</i></b><br>%s · %s<br>#%d", nm(f$binomial), format(f$date, "%d/%m/%Y"), trv(f$src, "src", lang), f$cum)
-  pts <- lapply(seq_len(nrow(f)), function(i) {
-    p <- list(value = list(format(f$date[i]), f$cum[i]))
-    if (show[i]) { p$symbol <- paste0("image://", img[i]); p$symbolSize <- 26 } else { p$symbolSize <- 5 }
-    p
-  })
-  e_raw(list(
+  # permanent medallions: threatened and most recent species with a photo, thinned evenly to at most 14
+  pool <- which(!is.na(img))
+  shown <- sort(unique(c(pool[iu[pool] %in% IUCN_THREAT], utils::tail(pool, 6))))
+  if (length(shown) > 14) shown <- shown[unique(round(seq(1, length(shown), length.out = 14)))]
+  pts <- lapply(seq_len(nrow(f)), function(i) list(value = list(format(f$date[i]), f$cum[i]), symbolSize = 7))
+  overlay <- jsonlite::toJSON(list(ms = as.numeric(f$date) * 86400000, cum = f$cum, img = unname(img), name = unname(nm(f$binomial)), shown = shown - 1,
+                                   when = format(f$date, "%d/%m/%Y"), src = unname(trv(f$src, "src", lang))), na = "null")
+  e <- e_raw(list(
     grid = list(left = 40, right = 24, top = 40, bottom = 24, containLabel = TRUE),
     xAxis = list(type = "time", splitLine = list(show = FALSE)),
     yAxis = list(type = "value", name = tr("species_n", lang), nameTextStyle = list(align = "left"), splitLine = list(lineStyle = list(color = COL$line))),
-    tooltip = list(trigger = "item", formatter = htmlwidgets::JS(sprintf("function(p){ return %s[p.dataIndex]; }", js_array(info)))),
+    tooltip = list(show = FALSE),  # the hover label is drawn by bigal.discovery
     series = list(list(type = "line", step = "end", data = pts, symbol = "circle", itemStyle = list(color = COL$green),
                        lineStyle = list(color = COL$green, width = 2),
                        areaStyle = list(color = list(type = "linear", x = 0, y = 0, x2 = 0, y2 = 1,
                                                      colorStops = list(list(offset = 0, color = "rgba(47,125,50,0.25)"), list(offset = 1, color = "rgba(47,125,50,0.02)"))))))))
+  htmlwidgets::onRender(e, "function(el, x, d) { bigal.discovery(el, JSON.parse(d)); }", data = as.character(overlay))
 }
 
 # Jaccard similarity of species lists between trails, ordered by average-linkage clustering, with a dendrogram on top
@@ -588,37 +600,37 @@ trail_sim_chart <- function(o, lang) {
            tooltip = list(formatter = htmlwidgets::JS(sprintf("function(p){ return %s[p.dataIndex]; }", js_array(info))))))))
 }
 
-# Elevation profile of a trail from GPS balises, with the most tracked species at each balise as a photo pin
-elev_chart <- function(b, tracks, trail, lang, nm = identity) {
+# Elevation profile of a trail with each monitoring point as a hotspot: bubble size = records, colour = species.
+# Records = tracks + primates, the only sources noted at a monitoring point.
+elev_chart <- function(b, recs, trail, lang, nm = identity) {
   d <- b[!is.na(b$alt) & b$trail %in% trail & !is.na(b$num), ]; d <- d[order(d$num), ]
   if (nrow(d) < 3) return(empty_chart(lang))
   km <- c(0, cumsum(sqrt((diff(d$lon) * 111320)^2 + (diff(d$lat) * 110570)^2)) / 1000)
   col <- unname(TRAIL_COL[trail]) %|NA|% COL$green
-  t <- tracks[!is.na(tracks$balise) & tracks$balise %in% d$code & !is.na(tracks$binomial), ]
-  pins <- lapply(seq_len(nrow(d)), function(i) {
-    tb <- sort(table(t$binomial[t$balise == d$code[i]]), decreasing = TRUE)
-    if (!length(tb)) return(NULL)
-    img <- sp_img(names(tb)[1])
-    list(value = c(km[i], d$alt[i]), symbol = if (is.na(img)) e_icon(track_icon(names(tb)[1])) else paste0("image://", img),
-         symbolSize = 26, symbolOffset = c(0, -22),
-         tip = sprintf("<b>%s</b> · %d m<br>%s", d$code[i], d$alt[i],
-                       paste(sprintf("<i>%s</i> %d", nm(names(tb)[1:min(4, length(tb))]), as.integer(tb)[1:min(4, length(tb))]), collapse = "<br>")))
-  })
-  pins <- Filter(Negate(is.null), pins)
-  tips <- vapply(pins, `[[`, "", "tip"); pins <- lapply(pins, function(p) { p$tip <- NULL; p })
+  t <- recs[!is.na(recs$balise) & recs$balise %in% d$code & !is.na(recs$binomial), ]
+  d$n <- as.integer(table(factor(t$balise, d$code))); d$sp <- vapply(d$code, function(k) length(unique(t$binomial[t$balise == k])), 0L)
+  h <- which(d$n > 0); top3 <- h[order(-d$n[h])][seq_len(min(3, length(h)))]
+  pins <- lapply(h, function(i) list(value = c(km[i], d$alt[i], d$sp[i], d$n[i]), symbolSize = 7 + 3.2 * sqrt(d$n[i]),
+    label = list(show = i %in% top3, formatter = d$code[i], position = "top", fontSize = 11, fontWeight = 700, color = COL$ink)))
+  tips <- vapply(h, function(i) {
+    tb <- sort(table(t$binomial[t$balise == d$code[i]]), decreasing = TRUE); k <- seq_len(min(3, length(tb)))
+    sprintf("<b>%s</b> · %d m<br>%d %s · %d %s<br>%s", d$code[i], d$alt[i], d$n[i], tr("records", lang), d$sp[i], tr("species_n", lang),
+            paste(sprintf("<i>%s</i> %d", nm(names(tb)[k]), as.integer(tb)[k]), collapse = "<br>"))
+  }, "")
   e_raw(list(
-    grid = list(left = 50, right = 24, top = 40, bottom = 28, containLabel = TRUE),
+    grid = list(left = 50, right = 90, top = 44, bottom = 28, containLabel = TRUE),
     xAxis = list(type = "value", name = "km", nameLocation = "end", splitLine = list(show = FALSE)),
     yAxis = list(type = "value", min = floor((min(d$alt) - 40) / 10) * 10, name = "m", splitLine = list(lineStyle = list(color = COL$line))),
+    visualMap = if (length(h)) list(type = "continuous", seriesIndex = 1, dimension = 2, min = 1, max = max(2, d$sp), right = 4, top = "middle", itemHeight = 110, itemWidth = 10,
+                     text = list(tr("species_n", lang), ""), textStyle = list(color = COL$muted, fontSize = 10), calculable = FALSE,
+                     inRange = list(color = c("#FBEFC5", "#E9B44C", "#C4502F", "#7A2618"))),
     series = list(
-      list(type = "line", name = trail, smooth = 0.3, symbol = "circle", symbolSize = 6, data = unname(Map(c, km, d$alt)),
-           itemStyle = list(color = col), lineStyle = list(color = col, width = 2.5),
-           label = list(show = TRUE, formatter = htmlwidgets::JS(sprintf("function(p){ return %s[p.dataIndex]; }", js_array(d$code))),
-                        fontSize = 9, color = COL$muted, position = "bottom"),
+      list(type = "line", name = trail, smooth = 0.3, symbol = "circle", symbolSize = 4, data = unname(Map(c, km, d$alt)), z = 1,
+           itemStyle = list(color = col), lineStyle = list(color = col, width = 2),
            areaStyle = list(color = list(type = "linear", x = 0, y = 0, x2 = 0, y2 = 1,
-                                         colorStops = list(list(offset = 0, color = paste0(col, "99")), list(offset = 1, color = paste0(col, "08"))))),
+                                         colorStops = list(list(offset = 0, color = paste0(col, "55")), list(offset = 1, color = paste0(col, "08"))))),
            tooltip = list(formatter = htmlwidgets::JS(sprintf("function(p){ return '<b>' + %s[p.dataIndex] + '</b> · ' + p.value[1] + ' m · ' + p.value[0].toFixed(2) + ' km'; }", js_array(d$code))))),
-      list(type = "scatter", name = "pins", data = pins, z = 5,
+      list(type = "scatter", name = "hotspots", data = pins, z = 5, itemStyle = list(borderColor = COL$ink, borderWidth = 0.8, opacity = 0.95),
            tooltip = list(formatter = htmlwidgets::JS(sprintf("function(p){ return %s[p.dataIndex]; }", js_array(tips))))))))
 }
 
@@ -747,6 +759,12 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
                                selected = shiny::isolate(input[[id]]))
   }, ignoreInit = TRUE)
 
+  output$c_tree <- echarts4r::renderEcharts4r({
+    # butterflies have no dates: year and month filters don't touch them, but filtering to a taxon or threat status hides them
+    narrowed <- length(input$f_class) || length(input$f_family) || length(input$f_species) || isTRUE(input$f_threat)
+    a <- db()$butterflies
+    taxo_tree(obs(), l(), spn(), bf = if (!narrowed && !is.null(a)) bf_branch(a))
+  })
   output$c_discovery <- echarts4r::renderEcharts4r(discovery_chart(obs(), l(), spn()))
   output$newcomers <- shiny::renderUI({
     o <- obs(); lang <- l(); o <- o[!is.na(o$date) & !is.na(o$binomial) & !grepl(" sp\\.$", o$binomial), ]
@@ -766,7 +784,7 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
   })
   output$c_elev <- echarts4r::renderEcharts4r({
     shiny::req(input$elev_trail)
-    elev_chart(db()$balises, src()$tracks, input$elev_trail, l(), spn())
+    elev_chart(db()$balises, rbind(src()$tracks[, c("balise", "binomial")], src()$monkeys[, c("balise", "binomial")]), input$elev_trail, l(), spn())
   })
 
   output$podium <- shiny::renderUI({
@@ -785,58 +803,7 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
     htmltools::div(class = "podium", lapply(intersect(c(2, 1, 3), seq_along(top)), step))
   })
 
-  accum <- shiny::reactive({
-    o <- obs()
-    o <- o[!is.na(o$binomial) & !grepl(" sp\\.$", o$binomial), ]
-    x <- lapply(split(o$binomial, o$source), function(b) as.numeric(sort(table(b), decreasing = TRUE)))
-    x <- x[vapply(x, function(v) length(v) >= 3 && sum(v) > 10, TRUE)]
-    if (!length(x)) return(NULL)
-    tryCatch(iNEXT::iNEXT(x, q = 0, datatype = "abundance", knots = 30, nboot = 0), error = function(e) NULL)
-  }) |> shiny::bindCache(obs())
 
-  output$c_accum <- echarts4r::renderEcharts4r({
-    r <- accum(); lang <- l()
-    if (is.null(r)) return(empty_chart(lang))
-    s <- r$iNextEst$size_based
-    s$src <- src_label(s$Assemblage, lang)
-    s$part <- ifelse(s$Method == "Extrapolation", "b", "a")
-    s$serie <- paste(s$src, ifelse(s$part == "b", tr("extrapolated", lang), ""))
-    # join the interpolated and extrapolated pieces at the observed point
-    obs_pt <- s[s$Method == "Observed", ]; obs_pt$part <- "b"; obs_pt$serie <- paste(obs_pt$src, tr("extrapolated", lang))
-    s <- rbind(s, obs_pt)
-    s <- s[order(s$Assemblage, s$part, s$m), ]
-    s$serie <- trimws(s$serie)
-    series <- sort(unique(s$serie))  # group_by() emits series in this order
-    cols <- unname(SOURCE_COL[s$Assemblage[match(series, s$serie)]])
-    main <- series[!grepl(tr("extrapolated", lang), series, fixed = TRUE)]
-    e <- s |> dplyr::group_by(serie) |> echarts4r::e_charts(m, reorder = FALSE) |>
-      echarts4r::e_line(qD, symbol = "none", smooth = TRUE) |> e_bigal() |> echarts4r::e_color(cols) |>
-      e_tip(trigger = "axis", valueFormatter = htmlwidgets::JS("v => Math.round(v)")) |>
-      echarts4r::e_x_axis(type = "value", name = tr("n_records", lang), nameLocation = "end",
-                          axisLabel = list(formatter = htmlwidgets::JS("v => v >= 1000 ? (v/1000) + 'k' : v"))) |>
-      echarts4r::e_y_axis(nameTextStyle = list(align = "left"), name = tr("species_n", lang))
-    e$x$opts$legend$data <- lapply(main, function(m) list(name = m, icon = e_icon(SOURCE_ICON[[s$Assemblage[match(m, s$serie)]]])))
-    dashed_series(e, which(grepl(tr("extrapolated", lang), series, fixed = TRUE)))
-  })
-  output$accum_note <- shiny::renderUI({
-    r <- accum(); lang <- l(); if (is.null(r)) return(NULL)
-    a <- r$AsyEst; a <- a[a$Diversity == "Species richness", ]
-    htmltools::div(class = "small text-muted", lapply(seq_len(nrow(a)), function(i)
-      htmltools::span(class = "note-chip", html_icon(SOURCE_ICON[[a$Assemblage[i]]], SOURCE_COL[[a$Assemblage[i]]]),
-                      sprintf(tr("chao_note", lang), src_label(a$Assemblage[i], lang), round(a$Observed[i]), round(a$Estimator[i])))))
-  })
-
-  output$c_sunburst <- echarts4r::renderEcharts4r({
-    o <- obs(); lang <- l()
-    o <- o[!is.na(o$binomial) & !is.na(o$class), ]
-    if (!nrow(o)) return(empty_chart(lang))
-    o$family[is.na(o$family)] <- "?"
-    if (!identical(input$taxo_mode, "sunburst")) return(taxo_tree(o, lang, spn()))
-    o$class <- trv(o$class, "cls", lang)
-    f <- count_by(o, class, family, binomial)
-    e_sunburst_tree(relabel_leaves(sunburst_tree(f, c("class", "family", "binomial")), spn())) |>
-      echarts4r::e_on(list(seriesType = "sunburst"), "function(p){ Shiny.setInputValue('sunburst_click', (p.data && p.data.key) || p.name, {priority:'event'}); }")
-  })
 
   years_chart <- function(o, lang, years = NULL) {
     o <- o[!is.na(o$year), ]; if (!nrow(o)) return(empty_chart(lang))
@@ -1136,6 +1103,7 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
   })
   output$pr_rate_note <- shiny::renderUI({
     e <- pr_effort(); e <- e[!is.na(e$hours), ]; lang <- l(); if (!nrow(e)) return(NULL)
+    if (isTRUE(input$pr_norm)) return(htmltools::span(class = "small text-muted", sprintf(tr("norm_note", lang), LOW_EFFORT_H, NORM_MIN_RECORDS)))
     h <- tapply(e$hours, e$year, sum); low <- names(h)[h < LOW_EFFORT_H]
     htmltools::span(class = "small text-muted", tr("rate_note", lang), if (length(low)) paste0(" ", sprintf(tr("low_effort", lang), LOW_EFFORT_H, paste(low, collapse = ", "))))
   })
@@ -1145,6 +1113,25 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
     m <- mk(); lang <- l(); m <- m[m$outing %in% timed$outing, ]; if (!nrow(m)) return(empty_chart(lang))
     hours <- tapply(timed$hours, timed$year, sum)
     sp <- top_species(m, 6)
+    legend_isolate <- function(e) htmlwidgets::onRender(e, "function(el) { bigal.legendIsolate(el); }")
+    if (isTRUE(input$pr_norm)) {
+      h <- hours[hours >= LOW_EFFORT_H]; yrs <- as.integer(names(h))
+      keep <- sp[vapply(sp, function(b) sum(m$binomial == b & m$year %in% yrs) >= NORM_MIN_RECORDS, TRUE)]
+      if (length(yrs) < 3 || !length(keep)) return(empty_chart(lang))
+      labs <- spn()(keep)
+      ser <- unlist(lapply(seq_along(keep), function(k) {
+        n <- as.integer(table(factor(m$year[m$binomial == keep[k]], yrs))); ti <- trend_index(n, as.numeric(h), yrs)
+        list(list(type = "scatter", name = labs[k], symbolSize = 7, itemStyle = list(color = PAL[k], opacity = 0.55), data = unname(Map(c, yrs, round(ti$index, 1)))),
+             list(type = "line", name = labs[k], symbol = "none", lineStyle = list(color = PAL[k], width = 2.5), itemStyle = list(color = PAL[k]), data = unname(Map(c, yrs, round(ti$trend, 1)))))
+      }), recursive = FALSE)
+      return(legend_isolate(e_raw(list(
+        grid = list(left = 44, right = 20, top = 40, bottom = 56, containLabel = TRUE),
+        legend = list(bottom = 0, data = as.list(labs), textStyle = list(color = COL$muted, fontStyle = "italic", fontSize = 11)),
+        tooltip = list(trigger = "item", formatter = htmlwidgets::JS("function(p){ return '<i>' + p.seriesName + '</i><br>' + p.value[0] + ': ' + p.value[1]; }")),
+        xAxis = list(type = "value", min = min(yrs), max = max(yrs), minInterval = 1, axisLabel = list(formatter = htmlwidgets::JS("v => String(v)")), splitLine = list(show = FALSE)),
+        yAxis = list(type = "value", max = 400, name = tr("per_index", lang), nameTextStyle = list(align = "left"), splitLine = list(lineStyle = list(color = COL$line))),
+        series = ser))))
+    }
     f <- count_by(m[m$binomial %in% sp, ], year, binomial)
     f <- tidyr::complete(f, year = as.integer(names(hours)), binomial = sp, fill = list(n = 0))
     f$rate <- 10 * f$n / hours[as.character(f$year)]; f$year <- as.character(f$year); f$lab <- spn()(f$binomial)
@@ -1158,12 +1145,8 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
       s$data <- lapply(s$data, function(p) { if (as.character(p$value[[1]]) %in% low) p$symbol <- "emptyCircle"; p })
       s
     })
-    # legend: each species' photo as its marker
-    e$x$opts$legend$data <- lapply(sort(unique(f$lab)), function(b) { img <- sp_img(f$binomial[match(b, f$lab)])
-      list(name = b, icon = if (is.na(img)) e_icon("monkey") else paste0("image://", img)) })
-    e$x$opts$legend$itemWidth <- 18; e$x$opts$legend$itemHeight <- 18
     e$x$opts$legend$textStyle$fontStyle <- "italic"
-    e
+    legend_isolate(e)
   })
 
   # Pictogram: one monkey per individual of the median group; faint bar = largest group seen
@@ -1471,20 +1454,24 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
   output$k_bf_species <- shiny::renderText(length(unique(bf()$binomial)))
   output$k_bf_genera <- shiny::renderText(length(unique(bf()$genus)))
   output$k_bf_families <- shiny::renderText(length(unique(stats::na.omit(bf()$family))))
-  output$c_bf_tree <- echarts4r::renderEcharts4r({
-    b <- bf(); b <- b[!duplicated(b$binomial) & !is.na(b$family), ]
-    b$subfamily[is.na(b$subfamily)] <- "—"
-    e_sunburst_tree(sunburst_tree(count_by(b, family, subfamily, genus), c("family", "subfamily", "genus")))
+  bf_data <- shiny::reactive({ a <- bf_all(); shiny::req(a); list(tree = bf_tree(a, BF_COL), grid = bf_grid(a, BF_COL)) }) |> bindCache(db()$synced)
+  # built on first visit to the page: most sessions never open it
+  shiny::observe({
+    shiny::req(input$nav == "butterflies"); lang <- l()
+    session$sendCustomMessage("bf", c(bf_data(), list(labels = list(
+      sp = tr("species_n", lang), sp1 = tr("bf_sp1", lang), ssp = tolower(tr("bf_subspecies", lang)), all = tr("bf_all", lang),
+      seen = tr("bf_seen", lang), unseen = tr("bf_unseen", lang)))))
   })
   output$bf_families <- shiny::renderUI({
-    a <- bf_all(); shiny::req(a); lang <- l(); a <- a[!duplicated(paste(a$binomial, a$present)) & !is.na(a$family), ]
-    here <- table(a$family[a$present]); ref <- table(a$family[!duplicated(a$binomial)])
+    a <- bf_all(); shiny::req(a); a <- a[!is.na(a$family), ]
+    here <- tapply(a$binomial[a$present], a$family[a$present], function(x) length(unique(x)))
+    ref <- tapply(a$binomial, a$family, function(x) length(unique(x)))
     fams <- names(sort(here, decreasing = TRUE))
-    htmltools::div(class = "bf-families", lapply(fams, function(f) htmltools::div(class = "bf-family",
-      sp_avatar(unname(BUTTERFLY_REP[f]), size = 52, family = f),
-      htmltools::div(class = "bf-body",
-        htmltools::div(htmltools::tags$b(f), htmltools::span(class = "small text-muted", sprintf(" · %d %s %d", here[[f]], tr("bf_of", lang), ref[[f]]))),
-        htmltools::div(class = "wxs-bar", htmltools::span(style = sprintf("width:%.0f%%;background:%s", 100 * here[[f]] / ref[[f]], COL$green)))))))
+    htmltools::div(class = "bf-rings", lapply(fams, function(f) { pct <- 100 * here[[f]] / ref[[f]]; htmltools::div(class = "bf-fam",
+      htmltools::div(class = "bf-ring", role = "img", `aria-label` = sprintf("%s %.0f%%", f, pct),
+                     style = sprintf("background:conic-gradient(%s %.1f%%, #E4DCC8 0)", BF_COL[[f]], pct),
+                     sp_avatar(unname(BUTTERFLY_REP[f]), size = 84, family = f)),
+      htmltools::tags$b(f), htmltools::tags$small(sprintf("%d / %d · %.0f%%", here[[f]], ref[[f]], pct))) }))
   })
   output$bf_table <- reactable::renderReactable({
     b <- bf(); lang <- l()

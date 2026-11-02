@@ -98,40 +98,6 @@
         "Archs": "x64"
       }
     },
-    "Matrix": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "Matrix",
-        "Version": "1.7-1",
-        "VersionNote": "do also bump src/version.h, inst/include/Matrix/version.h",
-        "Date": "2024-10-17",
-        "Priority": "recommended",
-        "Title": "Sparse and Dense Matrix Classes and Methods",
-        "Description": "A rich hierarchy of sparse and dense matrix classes,\n\tincluding general, symmetric, triangular, and diagonal matrices\n\twith numeric, logical, or pattern entries.  Efficient methods for\n\toperating on such matrices, often wrapping the 'BLAS', 'LAPACK',\n\tand 'SuiteSparse' libraries.",
-        "License": "GPL (>= 2) | file LICENCE",
-        "URL": "https://Matrix.R-forge.R-project.org",
-        "BugReports": "https://R-forge.R-project.org/tracker/?atid=294&group_id=61",
-        "Contact": "Matrix-authors@R-project.org",
-        "Authors@R": "\n\tc(person(\"Douglas\", \"Bates\", role = \"aut\",\n\t         comment = c(ORCID = \"0000-0001-8316-9503\")),\n\t  person(\"Martin\", \"Maechler\", role = c(\"aut\", \"cre\"),\n\t         email = \"mmaechler+Matrix@gmail.com\",\n\t         comment = c(ORCID = \"0000-0002-8685-9910\")),\n\t  person(\"Mikael\", \"Jagan\", role = \"aut\",\n\t         comment = c(ORCID = \"0000-0002-3542-2938\")),\n\t  person(\"Timothy A.\", \"Davis\", role = \"ctb\",\n\t         comment = c(ORCID = \"0000-0001-7614-6899\",\n\t                     \"SuiteSparse libraries\",\n\t                     \"collaborators listed in dir(system.file(\\\"doc\\\", \\\"SuiteSparse\\\", package=\\\"Matrix\\\"), pattern=\\\"License\\\", full.names=TRUE, recursive=TRUE)\")),\n\t  person(\"George\", \"Karypis\", role = \"ctb\",\n\t         comment = c(ORCID = \"0000-0003-2753-1437\",\n\t                     \"METIS library\",\n\t                     \"Copyright: Regents of the University of Minnesota\")),\n\t  person(\"Jason\", \"Riedy\", role = \"ctb\",\n\t         comment = c(ORCID = \"0000-0002-4345-4200\",\n\t                     \"GNU Octave's condest() and onenormest()\",\n\t                     \"Copyright: Regents of the University of California\")),\n\t  person(\"Jens\", \"Oehlschlägel\", role = \"ctb\",\n\t         comment = \"initial nearPD()\"),\n\t  person(\"R Core Team\", role = \"ctb\",\n\t         comment = \"base R's matrix implementation\"))",
-        "Depends": "R (>= 4.4.0), methods",
-        "Imports": "grDevices, graphics, grid, lattice, stats, utils",
-        "Suggests": "MASS, datasets, sfsmisc, tools",
-        "Enhances": "SparseM, graph",
-        "LazyData": "no",
-        "LazyDataNote": "not possible, since we use data/*.R and our S4 classes",
-        "BuildResaveData": "no",
-        "Encoding": "UTF-8",
-        "NeedsCompilation": "yes",
-        "Packaged": "2024-10-17 20:22:00 UTC; maechler",
-        "Author": "Douglas Bates [aut] (<https://orcid.org/0000-0001-8316-9503>),\n  Martin Maechler [aut, cre] (<https://orcid.org/0000-0002-8685-9910>),\n  Mikael Jagan [aut] (<https://orcid.org/0000-0002-3542-2938>),\n  Timothy A. Davis [ctb] (<https://orcid.org/0000-0001-7614-6899>,\n    SuiteSparse libraries, collaborators listed in\n    dir(system.file(\"doc\", \"SuiteSparse\", package=\"Matrix\"),\n    pattern=\"License\", full.names=TRUE, recursive=TRUE)),\n  George Karypis [ctb] (<https://orcid.org/0000-0003-2753-1437>, METIS\n    library, Copyright: Regents of the University of Minnesota),\n  Jason Riedy [ctb] (<https://orcid.org/0000-0002-4345-4200>, GNU\n    Octave's condest() and onenormest(), Copyright: Regents of the\n    University of California),\n  Jens Oehlschlägel [ctb] (initial nearPD()),\n  R Core Team [ctb] (base R's matrix implementation)",
-        "Maintainer": "Martin Maechler <mmaechler+Matrix@gmail.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-10-18 18:10:02 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-10-31 16:49:54 UTC; windows",
-        "Archs": "x64"
-      }
-    },
     "R6": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -1109,38 +1075,6 @@
         "Built": "R 4.4.2; ; 2024-12-08 01:27:59 UTC; windows"
       }
     },
-    "ggplot2": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "ggplot2",
-        "Version": "3.5.1",
-        "Title": "Create Elegant Data Visualisations Using the Grammar of Graphics",
-        "Authors@R": "c(\n    person(\"Hadley\", \"Wickham\", , \"hadley@posit.co\", role = \"aut\",\n           comment = c(ORCID = \"0000-0003-4757-117X\")),\n    person(\"Winston\", \"Chang\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-1576-2126\")),\n    person(\"Lionel\", \"Henry\", role = \"aut\"),\n    person(\"Thomas Lin\", \"Pedersen\", , \"thomas.pedersen@posit.co\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0002-5147-4711\")),\n    person(\"Kohske\", \"Takahashi\", role = \"aut\"),\n    person(\"Claus\", \"Wilke\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-7470-9261\")),\n    person(\"Kara\", \"Woo\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-5125-4188\")),\n    person(\"Hiroaki\", \"Yutani\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-3385-7233\")),\n    person(\"Dewey\", \"Dunnington\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-9415-4582\")),\n    person(\"Teun\", \"van den Brand\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-9335-7468\")),\n    person(\"Posit, PBC\", role = c(\"cph\", \"fnd\"))\n  )",
-        "Description": "A system for 'declaratively' creating graphics, based on \"The\n    Grammar of Graphics\". You provide the data, tell 'ggplot2' how to map\n    variables to aesthetics, what graphical primitives to use, and it\n    takes care of the details.",
-        "License": "MIT + file LICENSE",
-        "URL": "https://ggplot2.tidyverse.org,\nhttps://github.com/tidyverse/ggplot2",
-        "BugReports": "https://github.com/tidyverse/ggplot2/issues",
-        "Depends": "R (>= 3.5)",
-        "Imports": "cli, glue, grDevices, grid, gtable (>= 0.1.1), isoband,\nlifecycle (> 1.0.1), MASS, mgcv, rlang (>= 1.1.0), scales (>=\n1.3.0), stats, tibble, vctrs (>= 0.6.0), withr (>= 2.5.0)",
-        "Suggests": "covr, dplyr, ggplot2movies, hexbin, Hmisc, knitr, mapproj,\nmaps, multcomp, munsell, nlme, profvis, quantreg, ragg (>=\n1.2.6), RColorBrewer, rmarkdown, rpart, sf (>= 0.7-3), svglite\n(>= 2.1.2), testthat (>= 3.1.2), vdiffr (>= 1.0.6), xml2",
-        "Enhances": "sp",
-        "VignetteBuilder": "knitr",
-        "Config/Needs/website": "ggtext, tidyr, forcats, tidyverse/tidytemplate",
-        "Config/testthat/edition": "3",
-        "Encoding": "UTF-8",
-        "LazyData": "true",
-        "RoxygenNote": "7.3.1",
-        "Collate": "'ggproto.R' 'ggplot-global.R' 'aaa-.R'\n'aes-colour-fill-alpha.R' 'aes-evaluation.R'\n'aes-group-order.R' 'aes-linetype-size-shape.R'\n'aes-position.R' 'compat-plyr.R' 'utilities.R' 'aes.R'\n'utilities-checks.R' 'legend-draw.R' 'geom-.R'\n'annotation-custom.R' 'annotation-logticks.R' 'geom-polygon.R'\n'geom-map.R' 'annotation-map.R' 'geom-raster.R'\n'annotation-raster.R' 'annotation.R' 'autolayer.R' 'autoplot.R'\n'axis-secondary.R' 'backports.R' 'bench.R' 'bin.R' 'coord-.R'\n'coord-cartesian-.R' 'coord-fixed.R' 'coord-flip.R'\n'coord-map.R' 'coord-munch.R' 'coord-polar.R'\n'coord-quickmap.R' 'coord-radial.R' 'coord-sf.R'\n'coord-transform.R' 'data.R' 'docs_layer.R' 'facet-.R'\n'facet-grid-.R' 'facet-null.R' 'facet-wrap.R' 'fortify-lm.R'\n'fortify-map.R' 'fortify-multcomp.R' 'fortify-spatial.R'\n'fortify.R' 'stat-.R' 'geom-abline.R' 'geom-rect.R'\n'geom-bar.R' 'geom-bin2d.R' 'geom-blank.R' 'geom-boxplot.R'\n'geom-col.R' 'geom-path.R' 'geom-contour.R' 'geom-count.R'\n'geom-crossbar.R' 'geom-segment.R' 'geom-curve.R'\n'geom-defaults.R' 'geom-ribbon.R' 'geom-density.R'\n'geom-density2d.R' 'geom-dotplot.R' 'geom-errorbar.R'\n'geom-errorbarh.R' 'geom-freqpoly.R' 'geom-function.R'\n'geom-hex.R' 'geom-histogram.R' 'geom-hline.R' 'geom-jitter.R'\n'geom-label.R' 'geom-linerange.R' 'geom-point.R'\n'geom-pointrange.R' 'geom-quantile.R' 'geom-rug.R' 'geom-sf.R'\n'geom-smooth.R' 'geom-spoke.R' 'geom-text.R' 'geom-tile.R'\n'geom-violin.R' 'geom-vline.R' 'ggplot2-package.R'\n'grob-absolute.R' 'grob-dotstack.R' 'grob-null.R' 'grouping.R'\n'theme-elements.R' 'guide-.R' 'guide-axis.R'\n'guide-axis-logticks.R' 'guide-axis-stack.R'\n'guide-axis-theta.R' 'guide-legend.R' 'guide-bins.R'\n'guide-colorbar.R' 'guide-colorsteps.R' 'guide-custom.R'\n'layer.R' 'guide-none.R' 'guide-old.R' 'guides-.R'\n'guides-grid.R' 'hexbin.R' 'import-standalone-obj-type.R'\n'import-standalone-types-check.R' 'labeller.R' 'labels.R'\n'layer-sf.R' 'layout.R' 'limits.R' 'margins.R' 'performance.R'\n'plot-build.R' 'plot-construction.R' 'plot-last.R' 'plot.R'\n'position-.R' 'position-collide.R' 'position-dodge.R'\n'position-dodge2.R' 'position-identity.R' 'position-jitter.R'\n'position-jitterdodge.R' 'position-nudge.R' 'position-stack.R'\n'quick-plot.R' 'reshape-add-margins.R' 'save.R' 'scale-.R'\n'scale-alpha.R' 'scale-binned.R' 'scale-brewer.R'\n'scale-colour.R' 'scale-continuous.R' 'scale-date.R'\n'scale-discrete-.R' 'scale-expansion.R' 'scale-gradient.R'\n'scale-grey.R' 'scale-hue.R' 'scale-identity.R'\n'scale-linetype.R' 'scale-linewidth.R' 'scale-manual.R'\n'scale-shape.R' 'scale-size.R' 'scale-steps.R' 'scale-type.R'\n'scale-view.R' 'scale-viridis.R' 'scales-.R' 'stat-align.R'\n'stat-bin.R' 'stat-bin2d.R' 'stat-bindot.R' 'stat-binhex.R'\n'stat-boxplot.R' 'stat-contour.R' 'stat-count.R'\n'stat-density-2d.R' 'stat-density.R' 'stat-ecdf.R'\n'stat-ellipse.R' 'stat-function.R' 'stat-identity.R'\n'stat-qq-line.R' 'stat-qq.R' 'stat-quantilemethods.R'\n'stat-sf-coordinates.R' 'stat-sf.R' 'stat-smooth-methods.R'\n'stat-smooth.R' 'stat-sum.R' 'stat-summary-2d.R'\n'stat-summary-bin.R' 'stat-summary-hex.R' 'stat-summary.R'\n'stat-unique.R' 'stat-ydensity.R' 'summarise-plot.R'\n'summary.R' 'theme.R' 'theme-defaults.R' 'theme-current.R'\n'utilities-break.R' 'utilities-grid.R' 'utilities-help.R'\n'utilities-matrix.R' 'utilities-patterns.R'\n'utilities-resolution.R' 'utilities-tidy-eval.R' 'zxx.R'\n'zzz.R'",
-        "NeedsCompilation": "no",
-        "Packaged": "2024-04-22 10:39:16 UTC; thomas",
-        "Author": "Hadley Wickham [aut] (<https://orcid.org/0000-0003-4757-117X>),\n  Winston Chang [aut] (<https://orcid.org/0000-0002-1576-2126>),\n  Lionel Henry [aut],\n  Thomas Lin Pedersen [aut, cre]\n    (<https://orcid.org/0000-0002-5147-4711>),\n  Kohske Takahashi [aut],\n  Claus Wilke [aut] (<https://orcid.org/0000-0002-7470-9261>),\n  Kara Woo [aut] (<https://orcid.org/0000-0002-5125-4188>),\n  Hiroaki Yutani [aut] (<https://orcid.org/0000-0002-3385-7233>),\n  Dewey Dunnington [aut] (<https://orcid.org/0000-0002-9415-4582>),\n  Teun van den Brand [aut] (<https://orcid.org/0000-0002-9335-7468>),\n  Posit, PBC [cph, fnd]",
-        "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-04-23 08:00:08 UTC",
-        "Built": "R 4.4.2; ; 2024-12-08 02:59:31 UTC; windows"
-      }
-    },
     "glue": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -1200,36 +1134,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2023-06-11 19:30:08 UTC",
         "Built": "R 4.4.3; ; 2025-05-04 02:14:37 UTC; windows"
-      }
-    },
-    "gtable": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "gtable",
-        "Title": "Arrange 'Grobs' in Tables",
-        "Version": "0.3.6",
-        "Authors@R": "c(\n    person(\"Hadley\", \"Wickham\", , \"hadley@posit.co\", role = \"aut\"),\n    person(\"Thomas Lin\", \"Pedersen\", , \"thomas.pedersen@posit.co\", role = c(\"aut\", \"cre\")),\n    person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\"))\n  )",
-        "Description": "Tools to make it easier to work with \"tables\" of 'grobs'. The\n    'gtable' package defines a 'gtable' grob class that specifies a grid\n    along with a list of grobs and their placement in the grid. Further\n    the package makes it easy to manipulate and combine 'gtable' objects\n    so that complex compositions can be built up sequentially.",
-        "License": "MIT + file LICENSE",
-        "URL": "https://gtable.r-lib.org, https://github.com/r-lib/gtable",
-        "BugReports": "https://github.com/r-lib/gtable/issues",
-        "Depends": "R (>= 4.0)",
-        "Imports": "cli, glue, grid, lifecycle, rlang (>= 1.1.0), stats",
-        "Suggests": "covr, ggplot2, knitr, profvis, rmarkdown, testthat (>= 3.0.0)",
-        "VignetteBuilder": "knitr",
-        "Config/Needs/website": "tidyverse/tidytemplate",
-        "Config/testthat/edition": "3",
-        "Config/usethis/last-upkeep": "2024-10-25",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.3.2",
-        "NeedsCompilation": "no",
-        "Packaged": "2024-10-25 12:42:05 UTC; thomas",
-        "Author": "Hadley Wickham [aut],\n  Thomas Lin Pedersen [aut, cre],\n  Posit Software, PBC [cph, fnd]",
-        "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-10-25 13:20:02 UTC",
-        "Built": "R 4.4.2; ; 2024-12-08 02:23:45 UTC; windows"
       }
     },
     "highr": {
@@ -1407,67 +1311,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2023-08-15 09:00:02 UTC",
         "Built": "R 4.4.2; ; 2024-12-08 02:42:52 UTC; windows"
-      }
-    },
-    "iNEXT": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "iNEXT",
-        "Type": "Package",
-        "Title": "Interpolation and Extrapolation for Species Diversity",
-        "Version": "3.0.2",
-        "Authors@R": "c(person(given = c(\"T.\", \"C.\"),\n          family = \"Hsieh\",\n          role = \"aut\",\n          email = \"euler96@gmail.com\"),\n      person(given = c(\"K.\", \"H.\"),\n          family = \"Ma\",\n          role = \"aut\"),\n      person(given = \"Anne\",\n          family = \"Chao\",\n          role = c(\"aut\",\"cre\"), \n          email = \"chao@stat.nthu.edu.tw\"))",
-        "Description": "Provides simple functions to compute and plot two types \n    (sample-size- and coverage-based) rarefaction and extrapolation curves for species\n    diversity (Hill numbers) based on individual-based abundance data or sampling-unit-\n    based incidence data; see Chao and others (2014, Ecological Monographs) for pertinent\n    theory and methodologies, and Hsieh, Ma and Chao (2016, Methods in Ecology and Evolution)\n    for an introduction of the R package.",
-        "License": "GPL (>= 3)",
-        "URL": "https://sites.google.com/view/chao-lab-website/software/inext",
-        "Maintainer": "Anne Chao <chao@stat.nthu.edu.tw>",
-        "Depends": "R (>= 3.4)",
-        "Imports": "stats, graphics, ggplot2, reshape2, Rcpp",
-        "BugReports": "https://github.com/AnneChao/iNEXT/issues",
-        "LazyLoad": "yes",
-        "RoxygenNote": "7.2.0",
-        "Suggests": "testthat, knitr, rmarkdown, gridExtra, ggthemes",
-        "VignetteBuilder": "knitr",
-        "ByteCompile": "true",
-        "LinkingTo": "Rcpp",
-        "NeedsCompilation": "yes",
-        "Packaged": "2025-07-30 12:59:43 UTC; johnson",
-        "Author": "T. C. Hsieh [aut],\n  K. H. Ma [aut],\n  Anne Chao [aut, cre]",
-        "Repository": "CRAN",
-        "Date/Publication": "2025-07-30 15:20:02 UTC",
-        "Built": "R 4.4.3; x86_64-w64-mingw32; 2026-04-22 03:12:02 UTC; windows",
-        "Archs": "x64"
-      }
-    },
-    "isoband": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "isoband",
-        "Title": "Generate Isolines and Isobands from Regularly Spaced Elevation\nGrids",
-        "Version": "0.2.7",
-        "Authors@R": "c(\n    person(\"Hadley\", \"Wickham\", , \"hadley@posit.co\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0003-4757-117X\")),\n    person(\"Claus O.\", \"Wilke\", , \"wilke@austin.utexas.edu\", role = \"aut\",\n           comment = c(\"Original author\", ORCID = \"0000-0002-7470-9261\")),\n    person(\"Thomas Lin\", \"Pedersen\", , \"thomasp85@gmail.com\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-5147-4711\"))\n  )",
-        "Description": "A fast C++ implementation to generate contour lines\n    (isolines) and contour polygons (isobands) from regularly spaced grids\n    containing elevation data.",
-        "License": "MIT + file LICENSE",
-        "URL": "https://isoband.r-lib.org",
-        "BugReports": "https://github.com/r-lib/isoband/issues",
-        "Imports": "grid, utils",
-        "Suggests": "covr, ggplot2, knitr, magick, microbenchmark, rmarkdown, sf,\ntestthat, xml2",
-        "VignetteBuilder": "knitr",
-        "Config/Needs/website": "tidyverse/tidytemplate",
-        "Config/testthat/edition": "3",
-        "Encoding": "UTF-8",
-        "RoxygenNote": "7.2.3",
-        "SystemRequirements": "C++11",
-        "NeedsCompilation": "yes",
-        "Packaged": "2022-12-19 20:10:02 UTC; hadleywickham",
-        "Author": "Hadley Wickham [aut, cre] (<https://orcid.org/0000-0003-4757-117X>),\n  Claus O. Wilke [aut] (Original author,\n    <https://orcid.org/0000-0002-7470-9261>),\n  Thomas Lin Pedersen [aut] (<https://orcid.org/0000-0002-5147-4711>)",
-        "Maintainer": "Hadley Wickham <hadley@posit.co>",
-        "Repository": "CRAN",
-        "Date/Publication": "2022-12-20 10:00:13 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-12-08 01:27:56 UTC; windows",
-        "Archs": "x64"
       }
     },
     "jquerylib": {
@@ -1855,31 +1698,6 @@
         "Built": "R 4.4.2; ; 2024-12-08 02:23:52 UTC; windows"
       }
     },
-    "mgcv": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "mgcv",
-        "Version": "1.9-1",
-        "Author": "Simon Wood <simon.wood@r-project.org>",
-        "Maintainer": "Simon Wood <simon.wood@r-project.org>",
-        "Title": "Mixed GAM Computation Vehicle with Automatic Smoothness\nEstimation",
-        "Description": "Generalized additive (mixed) models, some of their extensions and \n             other generalized ridge regression with multiple smoothing \n             parameter estimation by (Restricted) Marginal Likelihood, \n             Generalized Cross Validation and similar, or using iterated \n             nested Laplace approximation for fully Bayesian inference. See \n             Wood (2017) <doi:10.1201/9781315370279> for an overview. \n             Includes a gam() function, a wide variety of smoothers, 'JAGS' \n             support and distributions beyond the exponential family. ",
-        "Priority": "recommended",
-        "Depends": "R (>= 3.6.0), nlme (>= 3.1-64)",
-        "Imports": "methods, stats, graphics, Matrix, splines, utils",
-        "Suggests": "parallel, survival, MASS",
-        "LazyLoad": "yes",
-        "ByteCompile": "yes",
-        "License": "GPL (>= 2)",
-        "NeedsCompilation": "yes",
-        "Packaged": "2023-12-20 10:39:06 UTC; sw283",
-        "Repository": "CRAN",
-        "Date/Publication": "2023-12-21 00:30:02 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-10-31 16:58:42 UTC; windows",
-        "Archs": "x64"
-      }
-    },
     "mime": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -1929,37 +1747,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2024-04-01 23:40:10 UTC",
         "Built": "R 4.4.2; ; 2024-12-08 02:15:36 UTC; windows"
-      }
-    },
-    "nlme": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "nlme",
-        "Version": "3.1-166",
-        "Date": "2024-08-13",
-        "Priority": "recommended",
-        "Title": "Linear and Nonlinear Mixed Effects Models",
-        "Authors@R": "c(person(\"José\", \"Pinheiro\", role = \"aut\", comment = \"S version\"),\n             person(\"Douglas\", \"Bates\", role = \"aut\", comment = \"up to 2007\"),\n             person(\"Saikat\", \"DebRoy\", role = \"ctb\", comment = \"up to 2002\"),\n             person(\"Deepayan\", \"Sarkar\", role = \"ctb\", comment = \"up to 2005\"),\n             person(\"EISPACK authors\", role = \"ctb\", comment = \"src/rs.f\"),\n\t     person(\"Siem\", \"Heisterkamp\", role = \"ctb\", comment = \"Author fixed sigma\"),\n             person(\"Bert\", \"Van Willigen\",role = \"ctb\", comment = \"Programmer fixed sigma\"),\n             person(\"Johannes\", \"Ranke\", role = \"ctb\", comment = \"varConstProp()\"),\n\t     person(\"R Core Team\", email = \"R-core@R-project.org\",\n                    role = c(\"aut\", \"cre\")))",
-        "Contact": "see 'MailingList'",
-        "Description": "Fit and compare Gaussian linear and nonlinear mixed-effects models.",
-        "Depends": "R (>= 3.6.0)",
-        "Imports": "graphics, stats, utils, lattice",
-        "Suggests": "MASS, SASmixed",
-        "LazyData": "yes",
-        "Encoding": "UTF-8",
-        "License": "GPL (>= 2)",
-        "BugReports": "https://bugs.r-project.org",
-        "MailingList": "R-help@r-project.org",
-        "URL": "https://svn.r-project.org/R-packages/trunk/nlme/",
-        "NeedsCompilation": "yes",
-        "Packaged": "2024-08-14 04:26:18 UTC; hornik",
-        "Author": "José Pinheiro [aut] (S version),\n  Douglas Bates [aut] (up to 2007),\n  Saikat DebRoy [ctb] (up to 2002),\n  Deepayan Sarkar [ctb] (up to 2005),\n  EISPACK authors [ctb] (src/rs.f),\n  Siem Heisterkamp [ctb] (Author fixed sigma),\n  Bert Van Willigen [ctb] (Programmer fixed sigma),\n  Johannes Ranke [ctb] (varConstProp()),\n  R Core Team [aut, cre]",
-        "Maintainer": "R Core Team <R-core@R-project.org>",
-        "Repository": "CRAN",
-        "Date/Publication": "2024-08-14 06:36:33 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-10-31 16:55:56 UTC; windows",
-        "Archs": "x64"
       }
     },
     "openssl": {
@@ -2131,35 +1918,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2019-09-22 09:20:02 UTC",
         "Built": "R 4.4.2; ; 2024-12-08 01:27:57 UTC; windows"
-      }
-    },
-    "plyr": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "plyr",
-        "Title": "Tools for Splitting, Applying and Combining Data",
-        "Version": "1.8.9",
-        "Authors@R": "\n    person(\"Hadley\", \"Wickham\", , \"hadley@rstudio.com\", role = c(\"aut\", \"cre\"))",
-        "Description": "A set of tools that solves a common set of problems: you need\n    to break a big problem down into manageable pieces, operate on each\n    piece and then put all the pieces back together.  For example, you\n    might want to fit a model to each spatial location or time point in\n    your study, summarise data by panels or collapse high-dimensional\n    arrays to simpler summary statistics. The development of 'plyr' has\n    been generously supported by 'Becton Dickinson'.",
-        "License": "MIT + file LICENSE",
-        "URL": "http://had.co.nz/plyr, https://github.com/hadley/plyr",
-        "BugReports": "https://github.com/hadley/plyr/issues",
-        "Depends": "R (>= 3.1.0)",
-        "Imports": "Rcpp (>= 0.11.0)",
-        "Suggests": "abind, covr, doParallel, foreach, iterators, itertools,\ntcltk, testthat",
-        "LinkingTo": "Rcpp",
-        "Encoding": "UTF-8",
-        "LazyData": "true",
-        "RoxygenNote": "7.2.3",
-        "NeedsCompilation": "yes",
-        "Packaged": "2023-09-27 13:58:04 UTC; hadleywickham",
-        "Author": "Hadley Wickham [aut, cre]",
-        "Maintainer": "Hadley Wickham <hadley@rstudio.com>",
-        "Repository": "CRAN",
-        "Date/Publication": "2023-10-02 06:50:08 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-12-08 02:15:34 UTC; windows",
-        "Archs": "x64"
       }
     },
     "png": {
@@ -2492,34 +2250,6 @@
         "Repository": "CRAN",
         "Date/Publication": "2023-08-30 16:50:02 UTC",
         "Built": "R 4.4.2; ; 2024-12-08 01:27:59 UTC; windows"
-      }
-    },
-    "reshape2": {
-      "Source": "CRAN",
-      "Repository": "https://cloud.r-project.org",
-      "description": {
-        "Package": "reshape2",
-        "Title": "Flexibly Reshape Data: A Reboot of the Reshape Package",
-        "Version": "1.4.4",
-        "Author": "Hadley Wickham <h.wickham@gmail.com>",
-        "Maintainer": "Hadley Wickham <h.wickham@gmail.com>",
-        "Description": "Flexibly restructure and aggregate data using just two\n    functions: melt and 'dcast' (or 'acast').",
-        "License": "MIT + file LICENSE",
-        "URL": "https://github.com/hadley/reshape",
-        "BugReports": "https://github.com/hadley/reshape/issues",
-        "Depends": "R (>= 3.1)",
-        "Imports": "plyr (>= 1.8.1), Rcpp, stringr",
-        "Suggests": "covr, lattice, testthat (>= 0.8.0)",
-        "LinkingTo": "Rcpp",
-        "Encoding": "UTF-8",
-        "LazyData": "true",
-        "RoxygenNote": "7.1.0",
-        "NeedsCompilation": "yes",
-        "Packaged": "2020-04-09 12:27:19 UTC; hadley",
-        "Repository": "CRAN",
-        "Date/Publication": "2020-04-09 13:50:02 UTC",
-        "Built": "R 4.4.2; x86_64-w64-mingw32; 2024-12-08 02:53:19 UTC; windows",
-        "Archs": "x64"
       }
     },
     "rlang": {
@@ -3368,40 +3098,40 @@
   },
   "files": {
     "app.R": {
-      "checksum": "2ae18047964e5d483960ca3a0c370ede"
+      "checksum": "ab6d71180abe6bf51956d7f3c388e25a"
     },
     "i18n/translation.csv": {
-      "checksum": "8cb783df0eda213d5a3875c3929ee49a"
+      "checksum": "91ae64780508d43a03c0c220ebb951fd"
     },
     "R/data_clean.R": {
-      "checksum": "fd521eaf51bded584cd7638d1b143555"
+      "checksum": "f5a7442ca9140415157b1fc96f02a392"
     },
     "R/data_sync.R": {
-      "checksum": "8b103685880badf87168539d4fa033e4"
+      "checksum": "2d7c64021ff84c83bc3d1f78e7212933"
     },
     "R/geo.R": {
-      "checksum": "f3e29d81a1c57740c8db4f0608fb5fb7"
+      "checksum": "d3527b4cc429593f80420bd3f5d12955"
     },
     "R/i18n.R": {
       "checksum": "a23de58c402f66ce188eae3e1b491266"
     },
     "R/icons.R": {
-      "checksum": "6cc24befa3a38ff5f2c161360144c3a6"
+      "checksum": "a2687dc05e274e31d5a8e6373e478846"
     },
     "R/media.R": {
-      "checksum": "ff275bca97dcb209570c5cf336016da3"
+      "checksum": "9bc394515a148698651e35629f56ac7a"
     },
     "R/mod_map.R": {
-      "checksum": "2061b35272bb3c16c816e3d58ff2ba90"
+      "checksum": "749875de3d8372c0915d5ed28c1b72fe"
     },
     "R/mod_stats.R": {
-      "checksum": "9c6db601e23b6ec458dcf361da88826c"
+      "checksum": "8ef0c33964ca57f94b2ccb40708cb505"
     },
     "R/theme.R": {
-      "checksum": "1dc34595c2c757bb3c1d82860bd51b95"
+      "checksum": "fc352a9b1047bda489e925e4c7879597"
     },
     "ref/balise_alt.csv": {
-      "checksum": "7a49beb2ba608f0aeddaf41ab9ffa2a5"
+      "checksum": "4be1e90f066dda3c91f15468358aa977"
     },
     "ref/balises_extra.csv": {
       "checksum": "f8ea3d807b192e4e995315e5ff0314fa"
@@ -3410,7 +3140,7 @@
       "checksum": "6463e5bae8831a78df9bcd39f0300c65"
     },
     "ref/species_media.csv": {
-      "checksum": "1396bee2239290d83e681f94aa852b2f"
+      "checksum": "12789eb89dcf80e2f572c4b8e5e9084f"
     },
     "ref/synonyms.csv": {
       "checksum": "23a7f5ecb1ac9ce82176bde2eed27645"
@@ -3422,10 +3152,37 @@
       "checksum": "aceda8c4480f692cb8e2addcc061a1a1"
     },
     "www/app.js": {
-      "checksum": "ae9f7f75f78f54cd20720a1e038dbd7a"
+      "checksum": "e454dee588e30005bf26e51ea902bd37"
+    },
+    "www/butterflies.js": {
+      "checksum": "3714dd97cefea121b944144e2fff3b5b"
     },
     "www/charts.js": {
-      "checksum": "11ac73ec4f50fc6d89b48bd77e655973"
+      "checksum": "1fca7ec528657569284b78dd25b5091e"
+    },
+    "www/species/_sp_.jpg": {
+      "checksum": "27656de8b3de60724adec6cb97cdd1b1"
+    },
+    "www/species/Abaeis_sp_.jpg": {
+      "checksum": "d6cc39761dff1fe3d7110fe8c8646d6c"
+    },
+    "www/species/Achlyodes_sp_.jpg": {
+      "checksum": "fc51013a8be108c7f40f7e09d63d190a"
+    },
+    "www/species/Actinote_sp_.jpg": {
+      "checksum": "b890c08a7611a18e834ab1e2435613e4"
+    },
+    "www/species/Adelpha_sp_.jpg": {
+      "checksum": "76fa969f1397a5abc675076ad22b13b8"
+    },
+    "www/species/Aeria_sp_.jpg": {
+      "checksum": "3f5093f8f6874deab8d4abeba57a1d9d"
+    },
+    "www/species/Aguna_sp_.jpg": {
+      "checksum": "dc3700bc16f43cd94d8b3b6428183a48"
+    },
+    "www/species/Aides_sp_.jpg": {
+      "checksum": "8ba6cba70a0664103442a3c213194c53"
     },
     "www/species/Allobates_sp_.jpg": {
       "checksum": "7fe53759264eb8e1bcd01c1b0ceb5d5e"
@@ -3433,11 +3190,29 @@
     "www/species/Allobates_zaparo.jpg": {
       "checksum": "7a52d38ebfda4d42b9fd0de0140e500b"
     },
+    "www/species/Allosmaitia_sp_.jpg": {
+      "checksum": "3de90b21dddbcbf891922a4d8e925373"
+    },
     "www/species/Alopoglossus_buckleyi.jpg": {
       "checksum": "15e58769a2487d5a551a719079cd5f0e"
     },
     "www/species/Alouatta_seniculus.jpg": {
       "checksum": "393d79e7b3740e4c918285a37c57cd10"
+    },
+    "www/species/Amarynthis_sp_.jpg": {
+      "checksum": "f684faa01e5410f29133fb45e89ff9ef"
+    },
+    "www/species/Amiga_sp_.jpg": {
+      "checksum": "fdae35588d8bbd839e5433cff06495f2"
+    },
+    "www/species/Amphidecta_sp_.jpg": {
+      "checksum": "6a50d7d1d5f20414091004e64db10b36"
+    },
+    "www/species/Anartia_sp_.jpg": {
+      "checksum": "f32fcb28eddc3d1612f4d94c85d6a4e0"
+    },
+    "www/species/Anastrus_sp_.jpg": {
+      "checksum": "414c97f0cfdbd278a4847719be22d52c"
     },
     "www/species/Ancyluris_meliboeus.jpg": {
       "checksum": "268f8c2251a7126de91edb26aaaedb51"
@@ -3457,8 +3232,47 @@
     "www/species/Anolis_sp_.jpg": {
       "checksum": "5354370e73f1437e1a9a15d0634931f5"
     },
+    "www/species/Anteros_sp_.jpg": {
+      "checksum": "ec904c63dfb55a05cbda800bab71d5e8"
+    },
+    "www/species/Anthanassa_sp_.jpg": {
+      "checksum": "63bb2a1b53ee3a3f670059328ed258d3"
+    },
+    "www/species/Anthoptus_sp_.jpg": {
+      "checksum": "d56a91399281afcebe8fc80868b4549c"
+    },
+    "www/species/Antirrhea_sp_.jpg": {
+      "checksum": "d4b5bb79d687c2a5566eb11ceac3abd2"
+    },
     "www/species/Aotus_vociferans.jpg": {
       "checksum": "37f6a00249c608009086026adc6d4c6c"
+    },
+    "www/species/Arawacus_sp_.jpg": {
+      "checksum": "829d82eaa91f8d8227898d4e2b2db7bd"
+    },
+    "www/species/Arcas_sp_.jpg": {
+      "checksum": "eb85dc3a0163969cf85c7aae577bef08"
+    },
+    "www/species/Archaeoprepona_sp_.jpg": {
+      "checksum": "928e269ea4a57c8a1989cf8c3e0ea6a6"
+    },
+    "www/species/Archonias_sp_.jpg": {
+      "checksum": "1c92cab962413c2248c4f9ba837c5e05"
+    },
+    "www/species/Argentaria_sp_.jpg": {
+      "checksum": "979db7a178105397812d15ce5a1347c4"
+    },
+    "www/species/Argyrogrammana_sp_.jpg": {
+      "checksum": "ec255625db651560462963ce6cffe4af"
+    },
+    "www/species/Ascia_sp_.jpg": {
+      "checksum": "bb9c84dd42b166437aed292a06d402cd"
+    },
+    "www/species/Asterope_sp_.jpg": {
+      "checksum": "5368fc9bb534aa5e0e02d0c871e5f485"
+    },
+    "www/species/Astraptes_sp_.jpg": {
+      "checksum": "b4a4cfa64c138d81ab788e354d1138f9"
     },
     "www/species/Ateles_belzebuth.jpg": {
       "checksum": "29e81ac6c6ec9efef6f56d9390b81180"
@@ -3469,6 +3283,9 @@
     "www/species/Atlides_inachus.jpg": {
       "checksum": "69d29e3304990f85f4af6e50e748732c"
     },
+    "www/species/Atlides_sp_.jpg": {
+      "checksum": "195f67022692a4fa261371cd6ae28b6f"
+    },
     "www/species/Atractus_elaps.jpg": {
       "checksum": "461df40da01bbc9c17ce1c4dcc36eff7"
     },
@@ -3478,8 +3295,23 @@
     "www/species/Atractus_occipitoalbus.jpg": {
       "checksum": "86c5f18cb02daf24be845070067e8695"
     },
+    "www/species/Aurina_sp_.jpg": {
+      "checksum": "d13291a24af9fe22413bbf6758a3c5a1"
+    },
+    "www/species/Baeotus_sp_.jpg": {
+      "checksum": "3b4f52a5ccc43bd2c77f5839e54fdb4e"
+    },
     "www/species/Battus_polydamas.jpg": {
       "checksum": "8a491b394cb68f0180ddc776653ba32d"
+    },
+    "www/species/Battus_sp_.jpg": {
+      "checksum": "d29b50bfbb022a2e18b30216d10abd23"
+    },
+    "www/species/Bia_sp_.jpg": {
+      "checksum": "6f6b6644b9b37bdae3cc4d02991797ea"
+    },
+    "www/species/Biblis_sp_.jpg": {
+      "checksum": "d9bfeb61801108c0e40a16a3eaa1efa9"
     },
     "www/species/Bolitoglossa_sp_.jpg": {
       "checksum": "bc45bf795422cc41e9b1df88fbf962d7"
@@ -3490,14 +3322,92 @@
     "www/species/Bothrops_taeniatus.jpg": {
       "checksum": "3ac5ad20233cfca23ecff1e788a8dfd3"
     },
+    "www/species/Brachyglenis_sp_.jpg": {
+      "checksum": "4196ccd901177e31ec249f21d194e194"
+    },
+    "www/species/Brangas_sp_.jpg": {
+      "checksum": "89d1782a9a0c260dd7abb0a269fae2a7"
+    },
+    "www/species/Brassolis_sp_.jpg": {
+      "checksum": "858786b53f8d8b403c65baeb9d5cbb61"
+    },
+    "www/species/Brevioleria_sp_.jpg": {
+      "checksum": "f599fd908635520cd962a015766502e8"
+    },
+    "www/species/Bungalotis_sp_.jpg": {
+      "checksum": "4726346d356428addb2ac6839c8709e8"
+    },
+    "www/species/Burnsius_sp_.jpg": {
+      "checksum": "15a5ad297064eca4361fce3b25ddc10f"
+    },
     "www/species/Cabassous_unicinctus.jpg": {
       "checksum": "d724aee1e96e4a5d296801d01112b773"
+    },
+    "www/species/Caeruleuptychia_sp_.jpg": {
+      "checksum": "4c1df0b2fdde3e644ae405e10e32cced"
+    },
+    "www/species/Calephelis_sp_.jpg": {
+      "checksum": "bac7d3de962d27db9316eb358813ca56"
+    },
+    "www/species/Caligo_sp_.jpg": {
+      "checksum": "83d80e8276686625383d6ff781358eba"
+    },
+    "www/species/Callicore_sp_.jpg": {
+      "checksum": "472302dfc3032f52cb889f111fe6c511"
+    },
+    "www/species/Calospila_sp_.jpg": {
+      "checksum": "05a9135404b832fe144d9956d06066de"
+    },
+    "www/species/Calpodes_sp_.jpg": {
+      "checksum": "6fee71f61911942c40d6a604c1574cfa"
+    },
+    "www/species/Calycopis_sp_.jpg": {
+      "checksum": "483334e17baa145ed27e635e9f9fc447"
+    },
+    "www/species/Camissecla_sp_.jpg": {
+      "checksum": "2ce47edee8c7f27593a951a3c937e1fc"
+    },
+    "www/species/Cariomothis_sp_.jpg": {
+      "checksum": "2f0383c0a0261344ed334d57d176f814"
+    },
+    "www/species/Carystoides_sp_.jpg": {
+      "checksum": "a4611ed1f08b1ac7645079b9b1d2eb6d"
+    },
+    "www/species/Carystus_sp_.jpg": {
+      "checksum": "98dc302c330155071bc81d6960cf7705"
+    },
+    "www/species/Castilia_sp_.jpg": {
+      "checksum": "71e876537d05e1d8aa9b1164f008022c"
+    },
+    "www/species/Catagramma_sp_.jpg": {
+      "checksum": "5506fdf5871c9093590b3e096c96fe18"
+    },
+    "www/species/Catoblepia_sp_.jpg": {
+      "checksum": "83aca04c43fb06e27ee60491e41c07f8"
+    },
+    "www/species/Catonephele_sp_.jpg": {
+      "checksum": "20c4e7aaa86678c3aef4b5f893c4e5b9"
     },
     "www/species/Cebus_yuracus.jpg": {
       "checksum": "251ddc5f4a9b0afeabb9c8083b56a1dd"
     },
+    "www/species/Cecropterus_sp_.jpg": {
+      "checksum": "b38e8cdb5008be46bfc5efe174826bcb"
+    },
+    "www/species/Celaenorrhinus_sp_.jpg": {
+      "checksum": "47213fb15b9f97de869385e9513c9aee"
+    },
+    "www/species/Ceratinia_sp_.jpg": {
+      "checksum": "96ae4be2eb788d6def5d045d8d0b8b0f"
+    },
     "www/species/Cercosaura_argulus.jpg": {
       "checksum": "98c73873e45a7cfd963fbcaaad57f5ec"
+    },
+    "www/species/Chamaelimnas_sp_.jpg": {
+      "checksum": "2ec531b2b433334636e1a54fb8a36a49"
+    },
+    "www/species/Charis_sp_.jpg": {
+      "checksum": "dde145cb87594631c2ca5b9ad1ad6389"
     },
     "www/species/Chiasmocleis_bassleri.jpg": {
       "checksum": "3f4092135fd5866c1ba3f054b9dc734d"
@@ -3511,17 +3421,56 @@
     "www/species/Chironius_fuscus.jpg": {
       "checksum": "f686fcf317b72e24f9f1f6cd8af27e39"
     },
+    "www/species/Chloreuptychia_sp_.jpg": {
+      "checksum": "f6b13d08ab314f087eaf365e2dc2c49e"
+    },
+    "www/species/Cissia_sp_.jpg": {
+      "checksum": "4634e123eaa9574cac776a951da4dd0c"
+    },
+    "www/species/Cithaerias_sp_.jpg": {
+      "checksum": "3d85916faf4b528df1a676021abb1214"
+    },
     "www/species/Clelia_clelia.jpg": {
       "checksum": "8c336385387cb527b415b45aaa3283af"
     },
+    "www/species/Clito_sp_.jpg": {
+      "checksum": "2addfbba703f486a182f7877b8cc2c55"
+    },
+    "www/species/Cogia_sp_.jpg": {
+      "checksum": "df7b14345fd7038b3c1cee14fda710c6"
+    },
+    "www/species/Consul_sp_.jpg": {
+      "checksum": "7eefbfbfea93ce8bc08cf726040a3546"
+    },
+    "www/species/Crocozona_sp_.jpg": {
+      "checksum": "c62db045cd8a8ae0fa45a0b2e34cac2d"
+    },
     "www/species/Cuniculus_paca.jpg": {
       "checksum": "2d78c2c4cee53e1eadef6b20df8bd915"
+    },
+    "www/species/Cupido_sp_.jpg": {
+      "checksum": "a74c96412849de225d3786069f06f7a7"
+    },
+    "www/species/Cyclosemia_sp_.jpg": {
+      "checksum": "9d11ae87da69bdc6d5af160b1f651c51"
+    },
+    "www/species/Cyrenia_sp_.jpg": {
+      "checksum": "7ecaedf3006dd3751516aa622b3273f9"
+    },
+    "www/species/Damas_sp_.jpg": {
+      "checksum": "d4502b4e2e601c0997006eedc5acf13d"
     },
     "www/species/Dasyprocta_fuliginosa.jpg": {
       "checksum": "3758e97836a29992c12ed31a996a1ddb"
     },
     "www/species/Dasypus_novemcinctus.jpg": {
       "checksum": "da3ec3ab2d1839a9003be2918e0d928d"
+    },
+    "www/species/Decinea_sp_.jpg": {
+      "checksum": "25679c7813ad4f9dd819dd78a2998e63"
+    },
+    "www/species/Deltaya_sp_.jpg": {
+      "checksum": "3d8fdfcb7da6634d466a69775a613c7e"
     },
     "www/species/Dendrophidion_dendrophis.jpg": {
       "checksum": "87d5b935afb7a740141fcadc4cfda676"
@@ -3535,11 +3484,23 @@
     "www/species/Dendropsophus_sp_.jpg": {
       "checksum": "df55269c1d236d35585d0090b4843094"
     },
+    "www/species/Denivia_sp_.jpg": {
+      "checksum": "7c9e5a2d6d7449f55b567086b010b0d8"
+    },
+    "www/species/Detritivora_sp_.jpg": {
+      "checksum": "3b130a0eb68357949bdc98f36c90442a"
+    },
+    "www/species/Diaethria_sp_.jpg": {
+      "checksum": "e06e9d2ae055c9c7c101a893bb4126dd"
+    },
     "www/species/Didelphis_marsupialis.jpg": {
       "checksum": "003038a17902753355cb3789e54e4d14"
     },
     "www/species/Didelphis_sp_.jpg": {
       "checksum": "67b874307289bfac49c195d311ff55af"
+    },
+    "www/species/Dione_sp_.jpg": {
+      "checksum": "9bcb7d2e5188d7a561c93893cf89670b"
     },
     "www/species/Dipsas_catesbyi.jpg": {
       "checksum": "949d7f84dfdd85df2342726c99c23c37"
@@ -3553,14 +3514,56 @@
     "www/species/Dipsas_vermiculata.jpg": {
       "checksum": "9c8011cda9cd8538e30f65497f6b8384"
     },
+    "www/species/Dircenna_sp_.jpg": {
+      "checksum": "b7599c1f1b576852798042e11f02a50c"
+    },
+    "www/species/Dismorphia_sp_.jpg": {
+      "checksum": "38d4046894aa79ca8683aa78c0a94a4e"
+    },
+    "www/species/Doxocopa_sp_.jpg": {
+      "checksum": "31a8a73d2a5f63352991f8a1513e16e1"
+    },
     "www/species/Drepanoides_anomalus.jpg": {
       "checksum": "221f21c6bdb8a184c7e5bcef51f15f24"
+    },
+    "www/species/Dryas_sp_.jpg": {
+      "checksum": "80efe728b8b632069eba763df170b3d9"
     },
     "www/species/Drymoluber_dichrous.jpg": {
       "checksum": "de3cf05cd4835558eda8ae6a20f5b24e"
     },
+    "www/species/Dynamine_sp_.jpg": {
+      "checksum": "d46579904b0c65a0d718baf2e8ef6a43"
+    },
+    "www/species/Dyscophellus_sp_.jpg": {
+      "checksum": "ea179a9ae7b67ee8f8fbd499eab4c199"
+    },
+    "www/species/Eantis_sp_.jpg": {
+      "checksum": "b1d0419ac3bc7116a57e91284ffffb63"
+    },
+    "www/species/Ebrietas_sp_.jpg": {
+      "checksum": "6f44b22560df3b7de4e4dbe4c4600697"
+    },
+    "www/species/Echelatus_sp_.jpg": {
+      "checksum": "356210b42e71ea4a6247eebcc84fd66b"
+    },
+    "www/species/Ectomis_sp_.jpg": {
+      "checksum": "5f33f788557ad519e1d55c49242a8066"
+    },
+    "www/species/Ectosemia_sp_.jpg": {
+      "checksum": "0bf2aa1ca526aa3388fcce60cc2de754"
+    },
     "www/species/Eira_barbara.jpg": {
       "checksum": "9e27f8ea00e2a80bfe9a3dc22234a56a"
+    },
+    "www/species/Emesis_sp_.jpg": {
+      "checksum": "0426a4c1bfd5c65134f9fb1ac4af1eaf"
+    },
+    "www/species/Enantia_sp_.jpg": {
+      "checksum": "7840ec1727f70d0cf5353179d03fe630"
+    },
+    "www/species/Entheus_sp_.jpg": {
+      "checksum": "4f16769608a4fb1238360661494a27b9"
     },
     "www/species/Enyalioides_laticeps.jpg": {
       "checksum": "ebcc82d5eb452d5ff40089c474520139"
@@ -3568,17 +3571,98 @@
     "www/species/Enyalioides_sp_.jpg": {
       "checksum": "91113dbc5b23a0245983176a0734dafa"
     },
+    "www/species/Epargyreus_sp_.jpg": {
+      "checksum": "23fe6d65f3d9537254fc6c1769546115"
+    },
     "www/species/Epicrates_cenchria.jpg": {
       "checksum": "5f4d3151d2f792c5938b174cc4084f67"
+    },
+    "www/species/Epiphile_sp_.jpg": {
+      "checksum": "80d091d51995e2b241c0f8054f07e332"
+    },
+    "www/species/Eresia_sp_.jpg": {
+      "checksum": "8524d672ba088282e714dc6d0a153c0f"
+    },
+    "www/species/Erythia_sp_.jpg": {
+      "checksum": "39da3a3974a85bfcb2df4bbe0bb0d290"
+    },
+    "www/species/Eunica_sp_.jpg": {
+      "checksum": "47b19d5b27fab5472995387c7ad5c60d"
+    },
+    "www/species/Eunogyra_sp_.jpg": {
+      "checksum": "148fd938e6fb1bf5b4a624b392f22518"
+    },
+    "www/species/Euptychia_sp_.jpg": {
+      "checksum": "1452b219da632c268c516f8983e297f7"
+    },
+    "www/species/Eurema_sp_.jpg": {
+      "checksum": "d6cc39761dff1fe3d7110fe8c8646d6c"
+    },
+    "www/species/Eurybia_sp_.jpg": {
+      "checksum": "da3f7cad3dbbb81b8c42a8e0eb3f5b6e"
+    },
+    "www/species/Eurytides_sp_.jpg": {
+      "checksum": "ad4731bd1467226c515596bde8c3d1a2"
+    },
+    "www/species/Euselasia_sp_.jpg": {
+      "checksum": "11eb9245bf09074e1a4d857cedf47429"
+    },
+    "www/species/Forbestra_sp_.jpg": {
+      "checksum": "9a326e4b8264c9589dc8bc330ce51170"
+    },
+    "www/species/Forsterinaria_sp_.jpg": {
+      "checksum": "cc14c8e285a0191f91d0e199826014b4"
+    },
+    "www/species/Fountainea_sp_.jpg": {
+      "checksum": "6e74fefc6ea016b2f80ebd3912376783"
     },
     "www/species/Galictis_vittata.jpg": {
       "checksum": "631beb0c07acc9dc643175b94bef32a9"
     },
+    "www/species/Gargina_sp_.jpg": {
+      "checksum": "937ba37e1a795b74b5e6b4b140a98138"
+    },
+    "www/species/Godyris_sp_.jpg": {
+      "checksum": "e251c7650d9c0c23439ac9619b736e99"
+    },
+    "www/species/Gunayan_sp_.jpg": {
+      "checksum": "8c83ac73154d3df9c2aa2bc2693586c9"
+    },
     "www/species/Hadrosciurus_igniventris.jpg": {
       "checksum": "a196f68b06e420e04cb6c9a8a0a6562f"
     },
+    "www/species/Haemactis_sp_.jpg": {
+      "checksum": "2838ebb31db943040c229360900b8fee"
+    },
+    "www/species/Hamadryas_sp_.jpg": {
+      "checksum": "2211d09a3eb4f27a8aa68fd4cd5f24a1"
+    },
+    "www/species/Harjesia_sp_.jpg": {
+      "checksum": "9e8b38ad116e034d531a5f755c1fc9da"
+    },
+    "www/species/Helias_sp_.jpg": {
+      "checksum": "323bc66be514bbccc741d1747918880c"
+    },
+    "www/species/Heliconius_sp_.jpg": {
+      "checksum": "9e4e3e611f9eba81accce1c1fa295b3f"
+    },
+    "www/species/Heliopetes_sp_.jpg": {
+      "checksum": "35be6179adf03c0c3969a46aa9dd7d80"
+    },
+    "www/species/Hemiargus_sp_.jpg": {
+      "checksum": "587909b79ad2a1fe4cdec93cb2851d04"
+    },
+    "www/species/Heraclides_sp_.jpg": {
+      "checksum": "9d9512bd684265ac8883c514b1f8b50b"
+    },
+    "www/species/Hermeuptychia_sp_.jpg": {
+      "checksum": "119ff3e7bb7b23ad5ad09f372ba370b7"
+    },
     "www/species/Herpailurus_yagouaroundi.jpg": {
       "checksum": "332b2eca199b49bfc4857a8ff566cd67"
+    },
+    "www/species/Historis_sp_.jpg": {
+      "checksum": "76cc9bdd4b729ad8608805b78cb32268"
     },
     "www/species/Hydrochoerus_hydrochaeris.jpg": {
       "checksum": "78f49096ce068b3a4039312c68b501df"
@@ -3592,6 +3676,21 @@
     "www/species/Hyloxalus_sp_.jpg": {
       "checksum": "da988dfe57d952cf4aa84e3f6857ff46"
     },
+    "www/species/Hypanartia_sp_.jpg": {
+      "checksum": "cf819a3abec258b40879b1b0a8dc5536"
+    },
+    "www/species/Hyphilaria_sp_.jpg": {
+      "checksum": "4a6a7769e4d7dd826076cfd57fb88c8d"
+    },
+    "www/species/Hypna_sp_.jpg": {
+      "checksum": "57bc310e6a397216f3d2df2f23f34b9c"
+    },
+    "www/species/Hypomenitis_sp_.jpg": {
+      "checksum": "846922ae7420680748b5d27649434784"
+    },
+    "www/species/Hypothyris_sp_.jpg": {
+      "checksum": "ef19205c91647ed90ed813a2eb507552"
+    },
     "www/species/Hypsiboas_geographicus.jpg": {
       "checksum": "ab50052d574d5bbdce999785854ead37"
     },
@@ -3600,6 +3699,9 @@
     },
     "www/species/Hypsiboas_sp_.jpg": {
       "checksum": "3ceefd7e3aa18bce8f1d7f8ae4f4bcb9"
+    },
+    "www/species/Iliana_sp_.jpg": {
+      "checksum": "1a9cd942c253ab22415ab7ac0f4510d7"
     },
     "www/species/Imantodes_cenchoa.jpg": {
       "checksum": "8faaa2f8cded46b4935d90c587799fb0"
@@ -3610,11 +3712,32 @@
     "www/species/Imantodes_sp_.jpg": {
       "checksum": "cd8366492eebc22183684c72ca4fff21"
     },
+    "www/species/Isapis_sp_.jpg": {
+      "checksum": "525ed57203635f93f093d75a084ea92e"
+    },
+    "www/species/Ithomia_sp_.jpg": {
+      "checksum": "118c3a08bae687176a9ad3b149cc98e3"
+    },
+    "www/species/Jemadia_sp_.jpg": {
+      "checksum": "edf81e801f18e869c1c51ff3d493b80b"
+    },
+    "www/species/Junonia_sp_.jpg": {
+      "checksum": "e2659f467526df4ad0a883894ff25997"
+    },
     "www/species/Lachesis_muta.jpg": {
       "checksum": "bd8ed6b4764918aa20cbf50fcb24e43d"
     },
     "www/species/Lagothrix_lagothricha.jpg": {
       "checksum": "1ff739546ebca87c5c1b4710572ca274"
+    },
+    "www/species/Laothus_sp_.jpg": {
+      "checksum": "752c6d82e02ab7f2aaf5710670c7a221"
+    },
+    "www/species/Lasaia_sp_.jpg": {
+      "checksum": "ace8b40cfa14dfb0aae433cfd8f45d33"
+    },
+    "www/species/Lazulina_sp_.jpg": {
+      "checksum": "f18671d96a2a2a8c0a4ebc6890c14ac3"
     },
     "www/species/Leontocebus_nigricollis.jpg": {
       "checksum": "d76c81329756bd66e2fc6da9fe41b26a"
@@ -3634,11 +3757,44 @@
     "www/species/Leptodeira_annulata.jpg": {
       "checksum": "4c6cdcb449a0c32286f35ae32570b3ce"
     },
+    "www/species/Leptophobia_sp_.jpg": {
+      "checksum": "c4e38e9bbc6249fb28e89836f6898bb5"
+    },
+    "www/species/Leucochimona_sp_.jpg": {
+      "checksum": "5b6c6d03d5f46782bd5fff2315aa181b"
+    },
+    "www/species/Lieinix_sp_.jpg": {
+      "checksum": "b430c38ee1e808a179e09620a87b052b"
+    },
     "www/species/Lithodytes_lineatus.jpg": {
       "checksum": "f771b42932a430924592ec8f096fb674"
     },
+    "www/species/Livendula_sp_.jpg": {
+      "checksum": "e25948b312ca68681b56a0deeaf4e7ad"
+    },
     "www/species/Lontra_longicaudis.jpg": {
       "checksum": "4ba71c43af3c4dbcf9802eb23f40825a"
+    },
+    "www/species/Lycas_sp_.jpg": {
+      "checksum": "4a9629f413004582c58401ab38d1fcd3"
+    },
+    "www/species/Lycorea_sp_.jpg": {
+      "checksum": "10b230e74b1b5d8554f04f33aadcc8fa"
+    },
+    "www/species/Lymanopoda_sp_.jpg": {
+      "checksum": "b12cd6cacdc1802cb9c371cbfc174683"
+    },
+    "www/species/Magneuptychia_sp_.jpg": {
+      "checksum": "673258b42a9345cfaa2ea182b0f63a30"
+    },
+    "www/species/Malaveria_sp_.jpg": {
+      "checksum": "ebde1ec990514c0df6311d39847e140f"
+    },
+    "www/species/Marmessus_sp_.jpg": {
+      "checksum": "ffac5b44314f771d9057ebd694c84ce3"
+    },
+    "www/species/Marpesia_sp_.jpg": {
+      "checksum": "f10cbd3ff164f9109978327e429cdb03"
     },
     "www/species/Mazama_americana.jpg": {
       "checksum": "bd7c49c2ab3b03568e8e0837e48755d6"
@@ -3652,8 +3808,44 @@
     "www/species/Mazama_zamora.jpg": {
       "checksum": "bd7c49c2ab3b03568e8e0837e48755d6"
     },
+    "www/species/Mechanitis_sp_.jpg": {
+      "checksum": "239a197c3563e5cae673f3c3746b74e9"
+    },
+    "www/species/Megeuptychia_sp_.jpg": {
+      "checksum": "cf5093a76fa3f039448c73064f777da7"
+    },
+    "www/species/Melanis_sp_.jpg": {
+      "checksum": "6ccf427cf528558288da72e58127132d"
+    },
+    "www/species/Melinaea_sp_.jpg": {
+      "checksum": "3dd7fcda19bcd3c8010081b2dcf207eb"
+    },
+    "www/species/Memphis_sp_.jpg": {
+      "checksum": "9fe24cfa8c8f0c7e60d6eb7e20d8d1fb"
+    },
+    "www/species/Mesene_sp_.jpg": {
+      "checksum": "160a1493dd30ac8901556bf0f7f820bd"
+    },
+    "www/species/Mesosemia_sp_.jpg": {
+      "checksum": "2103ffe4a1d33a66306e75f69a523212"
+    },
+    "www/species/Metacharis_sp_.jpg": {
+      "checksum": "8621484edbda361da1a720bb60b2315e"
+    },
     "www/species/Metachirus_nudicaudatus.jpg": {
       "checksum": "fe923346c9a56a6ee61f102a07e7cdf1"
+    },
+    "www/species/Metamorpha_sp_.jpg": {
+      "checksum": "578b55650ab3eef01c39a1f2944eb012"
+    },
+    "www/species/Methona_sp_.jpg": {
+      "checksum": "faa373da15794d47e308ef611c20d7d0"
+    },
+    "www/species/Methone_sp_.jpg": {
+      "checksum": "d22848abbe0c7f58e40d3ba9895879ff"
+    },
+    "www/species/Micandra_sp_.jpg": {
+      "checksum": "bfa63464c29d9b86111270d642b45c6a"
     },
     "www/species/Microsciurus_flaviventer.jpg": {
       "checksum": "a6566102384046ec8627c63591cace3d"
@@ -3670,8 +3862,17 @@
     "www/species/Micrurus_sp_.jpg": {
       "checksum": "0d81d5fdd288154ff015977830f7932e"
     },
+    "www/species/Modestia_sp_.jpg": {
+      "checksum": "504d60bd2fc8e7cc6c5806195d0d14da"
+    },
+    "www/species/Modica_sp_.jpg": {
+      "checksum": "bd933ff2d9ebe6680fb350beada24dce"
+    },
     "www/species/Morpho_helenor.jpg": {
       "checksum": "5318916f527c8a567294a3cd4fc0c169"
+    },
+    "www/species/Morpho_sp_.jpg": {
+      "checksum": "c5f801fa52f003f7bb6e0daf18a778e9"
     },
     "www/species/Mustela_africana.jpg": {
       "checksum": "ebcaa39e60d3aaa5e417e757db30122e"
@@ -3682,8 +3883,35 @@
     "www/species/Myrmecophaga_tridactyla.jpg": {
       "checksum": "2711fa65ac99973c7fb0728444930734"
     },
+    "www/species/Myscelia_sp_.jpg": {
+      "checksum": "ca71f5439951ed56dbbd2bcf57c83301"
+    },
+    "www/species/Myselasia_sp_.jpg": {
+      "checksum": "70b5924e95d241b71c1bb118b2c3d421"
+    },
+    "www/species/Napaea_sp_.jpg": {
+      "checksum": "1f5e1bfe8bc4cdec3e4941a13693b3e5"
+    },
     "www/species/Nasua_nasua.jpg": {
       "checksum": "7a9db2f6e80296fd6083ea8853b3c52f"
+    },
+    "www/species/Nessaea_sp_.jpg": {
+      "checksum": "eae5ae66683569a6b8f5fbe7f0544fd6"
+    },
+    "www/species/Nica_sp_.jpg": {
+      "checksum": "285eb4d7f872ff1873057deb3c79c00f"
+    },
+    "www/species/Niconiades_sp_.jpg": {
+      "checksum": "717a6010ecb3450889c89cea276ed7c5"
+    },
+    "www/species/Nisoniades_sp_.jpg": {
+      "checksum": "323d683491c74e0f590dc8ec462b5fef"
+    },
+    "www/species/Notheme_sp_.jpg": {
+      "checksum": "ecc7e9d54c7017883ba1587293813422"
+    },
+    "www/species/Nyctelius_sp_.jpg": {
+      "checksum": "c98ae3f9b00d806645781540e3e9254c"
     },
     "www/species/Nymphargus_mariae.jpg": {
       "checksum": "75d3de8f5bfcecb4b12e467a820b95e7"
@@ -3691,11 +3919,29 @@
     "www/species/Nymphargus_puyoensis.jpg": {
       "checksum": "75d3de8f5bfcecb4b12e467a820b95e7"
     },
+    "www/species/Nymphidium_sp_.jpg": {
+      "checksum": "35f9ca3812e1b5db3b6383d648d88355"
+    },
     "www/species/Oecomys_bicolor.jpg": {
       "checksum": "c548c7e3a7aeb934120d3e7a3f2aa5a2"
     },
+    "www/species/Oenomaus_sp_.jpg": {
+      "checksum": "8881de08d92dda091cb1cead061212d5"
+    },
+    "www/species/Oleria_sp_.jpg": {
+      "checksum": "f51a9489d5e429145d41509aeeda59e2"
+    },
+    "www/species/Opsiphanes_sp_.jpg": {
+      "checksum": "efc49c77f4010c4902a436f85700a1de"
+    },
     "www/species/Oreobates_quixensis.jpg": {
       "checksum": "9f8c211d7292853649595db92830c56f"
+    },
+    "www/species/Oressinoma_sp_.jpg": {
+      "checksum": "11b21052756d46bc9ff1d5dc63ea05c0"
+    },
+    "www/species/Orphe_sp_.jpg": {
+      "checksum": "b66eacb587a9b5f18f07d63852d0e185"
     },
     "www/species/Osteocephalus_mutabor.jpg": {
       "checksum": "d230c8a3c133f1505705eccd8f28e336"
@@ -3706,14 +3952,44 @@
     "www/species/Osteocephalus_sp_.jpg": {
       "checksum": "d8422290f47fee7b0827c6764e9aa598"
     },
+    "www/species/Oxeoschistus_sp_.jpg": {
+      "checksum": "6c8868781f1edf08f1f7632a8382ccd5"
+    },
     "www/species/Oxyrhopus_formosus.jpg": {
       "checksum": "ec8b0ddf9a9f6feecf6a27e0262766b3"
     },
     "www/species/Oxyrhopus_petolarius.jpg": {
       "checksum": "8c336385387cb527b415b45aaa3283af"
     },
+    "www/species/Panacea_sp_.jpg": {
+      "checksum": "5352fa7fff8b237abf356b20159e0128"
+    },
+    "www/species/Panoquina_sp_.jpg": {
+      "checksum": "f48e06cd070d13beaea09e9d84fd10d2"
+    },
     "www/species/Panthera_onca.jpg": {
       "checksum": "a80281bc6a2bd473a03a49b5fe04d4ad"
+    },
+    "www/species/Paracarystus_sp_.jpg": {
+      "checksum": "cc9755f661193cee8917bf91b82fc4ed"
+    },
+    "www/species/Parcella_sp_.jpg": {
+      "checksum": "b6eaa84325b332a9dd035f450be7cc3d"
+    },
+    "www/species/Pareuptychia_sp_.jpg": {
+      "checksum": "27c49ccbf0d67e25b810685fa55b2c87"
+    },
+    "www/species/Parides_sp_.jpg": {
+      "checksum": "6083b95515447c2598dee6be36613282"
+    },
+    "www/species/Parvospila_sp_.jpg": {
+      "checksum": "65e8ff87653b4ad58f9203a1c074b668"
+    },
+    "www/species/Paryphthimoides_sp_.jpg": {
+      "checksum": "a9ed1223492e132ff6e15e84e6a10f8c"
+    },
+    "www/species/Passova_sp_.jpg": {
+      "checksum": "846bcf48cd7c33023042288337464cd2"
     },
     "www/species/Pecari_sp_.jpg": {
       "checksum": "e29144b5258510a6c3c7a97870175b00"
@@ -3721,14 +3997,65 @@
     "www/species/Pecari_tajacu.jpg": {
       "checksum": "e29144b5258510a6c3c7a97870175b00"
     },
+    "www/species/Pellicia_sp_.jpg": {
+      "checksum": "e8f9066275f9b8bc2b8ada53277e92b9"
+    },
+    "www/species/Pelolasia_sp_.jpg": {
+      "checksum": "89c40a526b8de59738ef7139b0fdd459"
+    },
+    "www/species/Perichares_sp_.jpg": {
+      "checksum": "fa7a8e3d87247529bc45b0952a969ee4"
+    },
+    "www/species/Periplacis_sp_.jpg": {
+      "checksum": "f41c09f45601c15d5bef62f85560fe3c"
+    },
+    "www/species/Perophthalma_sp_.jpg": {
+      "checksum": "b0d3e08e7c44a5ab6ae838d9e30a2898"
+    },
+    "www/species/Phanus_sp_.jpg": {
+      "checksum": "de5e654401db8f00d04e0cf313a2c630"
+    },
+    "www/species/Phareas_sp_.jpg": {
+      "checksum": "c1c943d3dc266a4cf11f2f75ca431207"
+    },
+    "www/species/Phemiades_sp_.jpg": {
+      "checksum": "39036fada1b0cde39a4a7af28da15de5"
+    },
+    "www/species/Pheraeus_sp_.jpg": {
+      "checksum": "51bccc02fa0a1a996944abbc09e5f931"
+    },
+    "www/species/Philaethria_sp_.jpg": {
+      "checksum": "e8907fe82bd1cfe03151875b707a3788"
+    },
+    "www/species/Phocides_sp_.jpg": {
+      "checksum": "3f1ad2cd1eebd88f1cf9820ba695a0ac"
+    },
     "www/species/Phoebis_argante.jpg": {
       "checksum": "49b1538d6be1748ecd3dcedd4877c4e6"
+    },
+    "www/species/Phoebis_sp_.jpg": {
+      "checksum": "5833bdbf8e00e0b4545ad971d375e99b"
     },
     "www/species/Phyllomedusa_sp_.jpg": {
       "checksum": "4c52ae9fad664977f8765e83e166561d"
     },
+    "www/species/Pierella_sp_.jpg": {
+      "checksum": "1eb3914e92da45a674d86385a5a3d44c"
+    },
+    "www/species/Pirascca_sp_.jpg": {
+      "checksum": "be09d0ca095774dbd41e113ce1e694d6"
+    },
     "www/species/Plica_umbra.jpg": {
       "checksum": "a5e2cbe88588b9b47bfe80106fc732f5"
+    },
+    "www/species/Polyctor_sp_.jpg": {
+      "checksum": "985a2896d96c1d71c939f12e4e812bf9"
+    },
+    "www/species/Posttaygetis_sp_.jpg": {
+      "checksum": "9ecbac76019380f1287548e7629d4a60"
+    },
+    "www/species/Potamanaxas_sp_.jpg": {
+      "checksum": "f9080ab75a251babf2fe8503c6dfb611"
     },
     "www/species/Potamites_cochranae.jpg": {
       "checksum": "c8b62fd5365a3038174201522414121e"
@@ -3738,6 +4065,9 @@
     },
     "www/species/Potamites_sp_.jpg": {
       "checksum": "c5a14cdd0946e34b5fff9f5a628f45bc"
+    },
+    "www/species/Prepona_sp_.jpg": {
+      "checksum": "c95aa4ff93d27d9769f0a08e94f74b38"
     },
     "www/species/Priodontes_maximus.jpg": {
       "checksum": "791fd8c6f35ec2702a65809320d20568"
@@ -3775,17 +4105,56 @@
     "www/species/Procyon_cancrivorus.jpg": {
       "checksum": "e9b0980efd5a0926cacccf70f4eb9945"
     },
+    "www/species/Pseudeuptychia_sp_.jpg": {
+      "checksum": "68b16852d81981dc7d3524070d6841ae"
+    },
+    "www/species/Pseudodebis_sp_.jpg": {
+      "checksum": "da58135f51328a3f0e5e9410941fddcf"
+    },
+    "www/species/Pseudopieris_sp_.jpg": {
+      "checksum": "4880a81a5af5204b6ab21ae80c8aa07e"
+    },
+    "www/species/Pseudoscada_sp_.jpg": {
+      "checksum": "401a8c6856b45dedaff4ce9cad8ddc9f"
+    },
+    "www/species/Psoralis_sp_.jpg": {
+      "checksum": "28370364a3b3f782be033a6bdeafe356"
+    },
     "www/species/Pteronura_brasiliensis.jpg": {
       "checksum": "0de0b0a123c8b52a41e02ea108d35a65"
+    },
+    "www/species/Pteronymia_sp_.jpg": {
+      "checksum": "f391db4a4d06125f8a842cbda6977aa8"
     },
     "www/species/Puma_concolor.jpg": {
       "checksum": "7e0adef66e749ea1458056259770e8e9"
     },
+    "www/species/Pyrisitia_sp_.jpg": {
+      "checksum": "d6cc39761dff1fe3d7110fe8c8646d6c"
+    },
+    "www/species/Pyrrhogyra_sp_.jpg": {
+      "checksum": "d62ef77e541cb6fdd622421690e34882"
+    },
     "www/species/Pyrrhopyge_papius.jpg": {
       "checksum": "9315123f444ba847576dc5bad3479199"
     },
+    "www/species/Pyrrhopyge_sp_.jpg": {
+      "checksum": "459d07cedf081d5e10c5d7e4d6c421c8"
+    },
+    "www/species/Pyrrhopygopsis_sp_.jpg": {
+      "checksum": "13113251c198ad46b2ca3ab325775753"
+    },
+    "www/species/Quadrus_sp_.jpg": {
+      "checksum": "2c833db3c1ace9735dc3bbbb790456c0"
+    },
+    "www/species/Racta_sp_.jpg": {
+      "checksum": "2bf5aa838b06b76961f84eac4e436b78"
+    },
     "www/species/Ranitomeya_variabilis.jpg": {
       "checksum": "b7261703c9ceab6b34bfc432c0944ce7"
+    },
+    "www/species/Rhetus_sp_.jpg": {
+      "checksum": "9b8dbebfa807294e5e687e7c222a95ea"
     },
     "www/species/Rhinella_dapsilis.jpg": {
       "checksum": "da5bc605a94d562a23ba9e514b6c71bb"
@@ -3799,11 +4168,26 @@
     "www/species/Rhinella_sp_.jpg": {
       "checksum": "9e587b9b8dab4d230eb0cb395ee0304e"
     },
+    "www/species/Rhinthon_sp_.jpg": {
+      "checksum": "be07f72065c39948d405ea2f289a034a"
+    },
     "www/species/Rhipidomys_leucodactylus.jpg": {
       "checksum": "ba4b616f4df06eb7e6ab3444820b0655"
     },
     "www/species/Saimiri_cassiquiarensis.jpg": {
       "checksum": "3f621578a9ec00d73bce29779ef64660"
+    },
+    "www/species/Sarota_sp_.jpg": {
+      "checksum": "9a8b22427aec13f88d169b0bd40116ad"
+    },
+    "www/species/Saturnus_sp_.jpg": {
+      "checksum": "37a46c09b274c47bbbe727370354d178"
+    },
+    "www/species/Satyrotaygetis_sp_.jpg": {
+      "checksum": "1746024ea55703e0c221697168cebfd5"
+    },
+    "www/species/Scada_sp_.jpg": {
+      "checksum": "fe84acda24fa9c934da69d73bc83d96d"
     },
     "www/species/Scinax_ruber.jpg": {
       "checksum": "23f697e6fe88dd0c5ea2c15693210096"
@@ -3811,20 +4195,65 @@
     "www/species/Scinax_sp_.jpg": {
       "checksum": "b3f21302a624ce9bca1a7954764aec82"
     },
+    "www/species/Selenophanes_sp_.jpg": {
+      "checksum": "26876651c8140c0c3994a07ca2daa1c4"
+    },
+    "www/species/Semomesia_sp_.jpg": {
+      "checksum": "dc6bf26d7bf3b2077fdbba48e0fec2d6"
+    },
+    "www/species/Siderone_sp_.jpg": {
+      "checksum": "4d7d9272b0497ac7d1a6bc395ef0c8f8"
+    },
     "www/species/Siphlophis_cervinus.jpg": {
       "checksum": "ba9a0c6e8f99bd1c2f3e5910162503c4"
     },
     "www/species/Siphlophis_compressus.jpg": {
       "checksum": "7e8808f1eb458b5d135f6a54a0756d1b"
     },
+    "www/species/Siproeta_sp_.jpg": {
+      "checksum": "246020d02e69e1b89d4c0bcdd39fef89"
+    },
+    "www/species/Sophista_sp_.jpg": {
+      "checksum": "3b24cd8da05afbb519f18a5a42952e3e"
+    },
     "www/species/Speothos_venaticus.jpg": {
       "checksum": "3077f7b77816e1bff164527ec182ed17"
+    },
+    "www/species/Spicauda_sp_.jpg": {
+      "checksum": "09669f4c663a6806fd37090ef20fb30c"
+    },
+    "www/species/Spioniades_sp_.jpg": {
+      "checksum": "e0e76a476a2939197a54810e3051b5d0"
+    },
+    "www/species/Splendeuptychia_sp_.jpg": {
+      "checksum": "77b2f3f9bc8096f2c8f060c8ba18d31d"
+    },
+    "www/species/Stalachtis_sp_.jpg": {
+      "checksum": "e3282df05a2b48dcb5584d159de7928e"
+    },
+    "www/species/Staphylus_sp_.jpg": {
+      "checksum": "54f6a723d0e71cf0a57c4b46b3217188"
+    },
+    "www/species/Strephonota_sp_.jpg": {
+      "checksum": "168b6f4ce1ee22d3ee3eb5bc115be10d"
+    },
+    "www/species/Strymon_sp_.jpg": {
+      "checksum": "921dd7165446225c14c9289b77247fa5"
+    },
+    "www/species/Synapte_sp_.jpg": {
+      "checksum": "ce295fd54226d42b096a51d2367b271b"
+    },
+    "www/species/Synargis_sp_.jpg": {
+      "checksum": "ad89458bd16c4a8d2991438e99198529"
     },
     "www/species/Synophis_bicolor.jpg": {
       "checksum": "0d3647ca7e2bb7bb5264aac2e24ab717"
     },
     "www/species/Taeniophallus_brevirostris.jpg": {
       "checksum": "864dfe1a4a7cdb730e8e8085ab232676"
+    },
+    "www/species/Talides_sp_.jpg": {
+      "checksum": "df9a5e3a19e4990077b33e3a95bb94d5"
     },
     "www/species/Tamandua_tetradactyla.jpg": {
       "checksum": "4790e8a7723fc31736600ab1945c53b6"
@@ -3838,20 +4267,86 @@
     "www/species/Tayassu_sp_.jpg": {
       "checksum": "7ccf4b88a07e63430a1e160ce3a13472"
     },
+    "www/species/Taygetina_sp_.jpg": {
+      "checksum": "4338e77105629740120471f79fa72872"
+    },
+    "www/species/Taygetis_sp_.jpg": {
+      "checksum": "05e7719bf0ae7208aa7d0c921fc05967"
+    },
+    "www/species/Tegosa_sp_.jpg": {
+      "checksum": "98090ef2d01c1e5b5b8356ea1fdf71f2"
+    },
+    "www/species/Telegonus_sp_.jpg": {
+      "checksum": "7d4bac6a2773cdf5293ddb70cb0b0da0"
+    },
+    "www/species/Telenassa_sp_.jpg": {
+      "checksum": "c0e02adc75f4dc618673fde6ab6ef2a6"
+    },
+    "www/species/Temenis_sp_.jpg": {
+      "checksum": "508344ba5535306b0ff4e7f2446f13a9"
+    },
     "www/species/Teratohyla_midas.jpg": {
       "checksum": "2adbc858a1d6e5d718a0d379cb200243"
+    },
+    "www/species/Teratophthalma_sp_.jpg": {
+      "checksum": "225d46336c747cc097caddb027a46be3"
     },
     "www/species/Thecadactylus_solimoensis.jpg": {
       "checksum": "ec7f8e29181b53369d94f5fc56158b67"
     },
+    "www/species/Theope_sp_.jpg": {
+      "checksum": "f48fef0ec0d2a2c30270254415403000"
+    },
+    "www/species/Theritas_sp_.jpg": {
+      "checksum": "ba82b0576389c88dcdf00670b37c71fb"
+    },
+    "www/species/Thisbe_sp_.jpg": {
+      "checksum": "5d1dde4e4683a0878c56d0d7cda98d40"
+    },
+    "www/species/Thracides_sp_.jpg": {
+      "checksum": "88a256c5ea768e9ed863799037106504"
+    },
+    "www/species/Thyridia_sp_.jpg": {
+      "checksum": "9201c1a3bae5bd0f642787f4c53d6fb5"
+    },
+    "www/species/Tigridia_sp_.jpg": {
+      "checksum": "ae5277835f4f6c5aa914ea124b2a4fb9"
+    },
     "www/species/Tremarctos_ornatus.jpg": {
       "checksum": "c6774b645267156f411497fe4cc0cc65"
+    },
+    "www/species/Trina_sp_.jpg": {
+      "checksum": "8c3a127756cfd9f72f29ca6f3c0f002b"
+    },
+    "www/species/Vertica_sp_.jpg": {
+      "checksum": "b852a23dd26351388f9817bd539f618a"
+    },
+    "www/species/Vettius_sp_.jpg": {
+      "checksum": "62a1a9da6606b16936606275a964b5e7"
+    },
+    "www/species/Xenophanes_sp_.jpg": {
+      "checksum": "e2f1b8afbdd0b3da79ff13bd16b4538c"
     },
     "www/species/Xenopholis_scalaris.jpg": {
       "checksum": "93473fc6dabddb5e3de0ed006ae57a2c"
     },
+    "www/species/Yanguna_sp_.jpg": {
+      "checksum": "d97e971e241c7dd1f3bc76a2a4b4b584"
+    },
+    "www/species/Yphthimoides_sp_.jpg": {
+      "checksum": "377be9087097a2e88235c9eb7a51e991"
+    },
+    "www/species/Zaretis_sp_.jpg": {
+      "checksum": "40870a97d04376a549dea35c303871d6"
+    },
+    "www/species/Ziegleria_sp_.jpg": {
+      "checksum": "fbaadf73163b3adb2ff05c69506ea5df"
+    },
+    "www/species/Zizula_sp_.jpg": {
+      "checksum": "d0f73cbbe054a584f0e320d45fc358d4"
+    },
     "www/styles.css": {
-      "checksum": "7c37b1557093b87477e95539ee7f0010"
+      "checksum": "c9c5cc8bdbe66a0d537a2047cd2e4ebe"
     }
   },
   "users": null

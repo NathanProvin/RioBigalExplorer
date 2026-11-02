@@ -22,8 +22,26 @@ read_points_xlsx <- function(path) {
   x
 }
 
+# Partner's camera list, one per line: "C1 : 18 M 229000 9940000 - Altura: 900 m" -> camera_id, lat, lon, alt
+parse_cameras <- function(lines) {
+  m <- regmatches(lines, regexec("^\\s*(.+?)\\s*:\\s*18\\s*M\\s+(\\d{6})\\s+(\\d{7})\\D*(\\d+)\\s*m\\s*$", lines, perl = TRUE))
+  m <- do.call(rbind, m[lengths(m) == 5])
+  ll <- utm_to_lonlat(as.numeric(m[, 3]), as.numeric(m[, 4]))
+  data.frame(camera_id = toupper(m[, 2]), lat = round(ll$lat, 6), lon = round(ll$lon, 6), alt = as.numeric(m[, 5]))
+}
+
+# Random position around a camera, dense near it and thinning outward with no visible edge: truncated exponential distance
+# (about 95% within 50 m). The reserve is near the equator, so 1 degree = 111 320 m both ways.
+scatter_camera <- function(lat, lon, mean_m = 17, cap_m = 75) {
+  a <- stats::runif(length(lat), 0, 2 * pi)
+  d <- -mean_m * log(1 - stats::runif(length(lat)) * (1 - exp(-cap_m / mean_m)))
+  data.frame(lat = lat + d * sin(a) / 111320, lon = lon + d * cos(a) / 111320)
+}
+
 # Field-sheet spellings of balise prefixes -> PDF prefixes
 CODE_ALIAS <- c(DAM = "DAN", PNS = "SAL", PNST = "SAL", PALM = "BEN", BRRS = "VAL")
+# Misnumbered in the partners' point list: these two sit at the start of Piha Trail, before PIA 3
+CODE_FIX <- c("PIA 24" = "PIA 1", "PIA 25" = "PIA 2")
 
 # "SAL 1", "PNS13", "Bam 3" -> "SAL 1", "SAL 13", "BAM 3"
 norm_code <- function(x) {
@@ -32,7 +50,8 @@ norm_code <- function(x) {
   vapply(m, function(v) {
     if (length(v) != 3) return(NA_character_)
     p <- if (v[2] %in% names(CODE_ALIAS)) CODE_ALIAS[[v[2]]] else v[2]
-    paste(p, as.integer(v[3]))
+    code <- paste(p, as.integer(v[3]))
+    if (code %in% names(CODE_FIX)) CODE_FIX[[code]] else code
   }, character(1))
 }
 

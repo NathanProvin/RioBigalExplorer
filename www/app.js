@@ -10,8 +10,6 @@ function bigalApply(root) {
 }
 $(document).on('shiny:connected', () => {
   Shiny.addCustomMessageHandler('i18n', d => { bigalDict = d; bigalApply(document); });
-  // Map placement mode: crosshair cursor while a camera is being placed
-  Shiny.addCustomMessageHandler('placing', on => document.body.classList.toggle('placing', !!on));
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && bigalApply(n))))
     .observe(document.body, { childList: true, subtree: true });
 });
@@ -51,8 +49,6 @@ $(document).on('shiny:connected', () => Shiny.addCustomMessageHandler('map3d', m
   });
   bigal3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 }));
-// Camera drawer toggle (pure client side)
-$(document).on('click', '[data-toggle-drawer]', () => document.body.classList.toggle('drawer-open'));
 // Widgets initialised inside a hidden tab have zero width: re-measure when a tab is shown or a card goes full screen
 $(document).on('shown.bs.tab bslib.card', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 50));
 // PDF export: snapshot the visible page (chart rows, or the map with its legend) with html-to-image, lay it out with jsPDF
@@ -75,7 +71,7 @@ $(document).on('click', '#pdf_export', async function () {
     const map = pane.querySelector('.map-wrap');
     const name = (document.querySelector('.navbar .nav-link.active')?.textContent || '').trim();
     const day = new Date().toISOString().slice(0, 10);
-    const skip = n => !(n.classList && n.matches('.toolbox, .drawer, .leaflet-control-zoom, .maplibregl-ctrl-group, .placing-banner, .info, .tooltip, .bslib-full-screen-enter'));
+    const skip = n => !(n.classList && n.matches('.toolbox, .leaflet-control-zoom, .maplibregl-ctrl-group, .placing-banner, .info, .tooltip, .bslib-full-screen-enter'));
     const opts = { filter: skip, pixelRatio: 2, quality: .92, backgroundColor: '#F6F1E4',
                    fontEmbedCSS: await fontCSS() };
     const pdf = new jspdf.jsPDF({ orientation: map ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
@@ -98,3 +94,18 @@ $(document).on('click', '#pdf_export', async function () {
   } catch (e) { console.error('PDF export failed', e); }
   finally { btn.classList.remove('busy'); }
 });
+// Keep the navbar on one row: measures the bar itself, since label widths depend on the language and the browser's fonts
+function fitNav() {
+  const nav = document.querySelector('.navbar'), levels = ['nav-1', 'nav-2', 'nav-3', 'nav-4'];
+  if (!nav || innerWidth < 992) return;  // below this the bar collapses to a menu
+  document.body.classList.remove(...levels);
+  for (const c of levels) { if (nav.offsetHeight <= 60) break; document.body.classList.add(c); }
+}
+$(fitNav);
+$(window).on('resize load', fitNav);
+$(document).on('shiny:idle', fitNav);
+document.fonts?.ready.then(fitNav);
+
+// Full-screen button in the navbar
+$(document).on('click', '#fs_toggle', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('app-fs', !!document.fullscreenElement));

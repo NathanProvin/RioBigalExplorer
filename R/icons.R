@@ -45,6 +45,8 @@ SHAPES <- list(
   roots = paste(thick_curve(c(50, 50, 50), c(2, 22, 42), c(18, 15)), thick_curve(c(50, 32, 14), c(40, 62, 92), c(10, 4)),
                 thick_curve(c(50, 53, 48), c(40, 70, 98), c(10, 4)), thick_curve(c(50, 68, 86), c(40, 60, 88), c(10, 4))),
   tadpole = paste(ellipse_p(32, 50, 20, 16), thick_curve(c(48, 62, 76, 90, 98), c(50, 44, 54, 46, 52), c(16, 9, 4, 1))),
+  butterfly = paste(ellipse_p(27, 36, 25, 18, 35), ellipse_p(73, 36, 25, 18, -35), ellipse_p(32, 70, 15, 13, -35), ellipse_p(68, 70, 15, 13, 35),
+                    ellipse_p(50, 54, 3.5, 25), thick_curve(c(49, 45, 37), c(32, 18, 10), c(2.5, 2)), thick_curve(c(51, 55, 63), c(32, 18, 10), c(2.5, 2))),
   vine = paste(thick_curve(c(50, 30, 68, 32, 58), c(2, 25, 50, 75, 98), c(8, 7, 6)),
                ellipse_p(22, 32, 9, 14, 40), ellipse_p(78, 55, 9, 14, -40), ellipse_p(22, 82, 9, 14, 40))
 )

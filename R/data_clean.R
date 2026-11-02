@@ -277,10 +277,15 @@ read_herps <- function(path, syn) {
   # field-sheet codes: A = adult, J = juvenile, H = egg / hatchling; M = male, He = female
   x$age <- ifelse(mark(x$age_a), "Adulto", ifelse(mark(x$age_j), "Juvenil", ifelse(mark(x$age_h), "Neonato", NA)))
   x$sex <- ifelse(mark(x$sex_m), "Macho", ifelse(mark(x$sex_h), "Hembra", NA))
-  x$class <- ifelse(grepl("serpentes|sauria|amphisb", tolower(x$suborder)) |
-                      x$family %in% c("Colubridae", "Viperidae", "Elapidae", "Boidae", "Iguanidae", "Gymnophthalmidae",
-                                      "Dactyloidae", "Polychrotidae", "Teiidae", "Sphaerodactylidae", "Tropiduridae"),
-                    "Reptil", "Anfibio")
+  # a blank family comes from another record of the same genus; a record with neither family nor name stays unclassified
+  g <- sub(" .*", "", x$binomial); known <- !is.na(x$family); blank <- !known & !is.na(g)
+  x$family[blank] <- x$family[known][match(g[blank], g[known])]
+  x$class <- ifelse(is.na(x$family) & is.na(x$binomial), NA,
+                    ifelse(grepl("serpentes|sauria|amphisb", tolower(x$suborder)) |
+                             x$family %in% c("Colubridae", "Viperidae", "Elapidae", "Boidae", "Iguanidae", "Gymnophthalmidae",
+                                             "Dactyloidae", "Polychrotidae", "Teiidae", "Sphaerodactylidae", "Tropiduridae",
+                                             "Alopoglossidae", "Phyllodactylidae", "Sauria", "Serpentes"),
+                           "Reptil", "Anfibio"))
   x[, c("age_a", "age_j", "age_h", "sex_m", "sex_h")] <- NULL
   x
 }
@@ -302,6 +307,13 @@ read_tracks <- function(path, syn) {
   x$balise <- norm_code(x$km)
   x$len <- num(sub("\\s*cm.*", "", x$len)); x$wid <- num(sub("\\s*cm.*", "", x$wid))
   x
+}
+
+# Encounter trend of one species: Poisson rate per survey hour, as an index where the fitted first year = 100.
+# index = the yearly rates on that scale. Zero-count years are valid; the fit stays positive.
+trend_index <- function(n, hours, year) {
+  b <- stats::coef(suppressWarnings(stats::glm(n ~ I(year - year[1]) + offset(log(hours)), family = stats::poisson())))
+  list(index = 100 * (n / hours) / exp(b[[1]]), trend = 100 * exp(b[[2]] * (year - year[1])))
 }
 
 # Reserve butterfly checklist: every taxon of the reference list, `present` = ticked in the RIO BIGAL column.

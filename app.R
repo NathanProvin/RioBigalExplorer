@@ -21,13 +21,15 @@ prep_src <- function(d, tax, class = "Mamífero", fam = NULL) {
   d
 }
 
+asset <- function(f) paste0(f, "?v=", as.integer(file.mtime(file.path("www", f))))
 month_choices <- function(lang) stats::setNames(1:12, vapply(sprintf("m%02d", 1:12), tr, "", lang = lang))
 
 ui <- page_navbar(
   id = "nav", window_title = "RioBigal Explorer", theme = bigal_theme(), fillable = "map", lang = "es",
   title = tags$span(class = "brand", bsicons::bs_icon("feather"), tags$span(HTML("<span class='brand-rio'>Rio</span>Bigal"), tags$b("Explorer"))),
   header = tags$head(
-    tags$link(rel = "stylesheet", href = "styles.css"), tags$script(src = "app.js"), tags$script(src = "charts.js"),
+    # version from the file date: browsers otherwise keep old copies after an update, and charts built by new code fail
+    tags$link(rel = "stylesheet", href = asset("styles.css")), tags$script(src = asset("app.js")), tags$script(src = asset("charts.js")), tags$script(src = asset("butterflies.js")),
     # PDF export (client side snapshot of the current page)
     tags$script(src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js", defer = NA),
     tags$script(src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", defer = NA),
@@ -60,16 +62,20 @@ ui <- page_navbar(
   nav_panel(tt("nav_primates"), value = "primates", icon = bsicons::bs_icon("tree"), stats_ui$primates()),
   nav_panel(tt("nav_herps"), value = "herps", icon = bsicons::bs_icon("droplet"), stats_ui$herps()),
   nav_panel(tt("nav_tracks"), value = "tracks", icon = bsicons::bs_icon("signpost-split"), stats_ui$tracks()),
-  nav_panel(tt("nav_butterflies"), value = "butterflies", icon = bsicons::bs_icon("bug"), stats_ui$butterflies()),
-  nav_panel(tt("nav_quality"), value = "quality", icon = bsicons::bs_icon("clipboard-check"), stats_ui$quality()),
+  nav_panel(tt("nav_butterflies"), value = "butterflies", icon = html_icon("butterfly"), stats_ui$butterflies()),
+  # shortcut: Data quality tab hidden, the bar has no room with Butterflies; bring it back once there is a place for it
+  # nav_panel(tt("nav_quality"), value = "quality", icon = bsicons::bs_icon("clipboard-check"), stats_ui$quality()),
   nav_spacer(),
   nav_item(tip(radioButtons("names", NULL, inline = TRUE, choiceNames = list(tt("names_latin"), tt("names_common")),
                             choiceValues = c("latin", "common")), "tip_names", "bottom")),
   nav_item(tip(tags$button(id = "pdf_export", type = "button", class = "btn-pdf", bsicons::bs_icon("arrow-down"), tags$span("PDF")),
                "tip_pdf", "bottom")),
   nav_item(tip(radioButtons("lang", NULL, c(ES = "es", EN = "en"), inline = TRUE), "tip_lang", "bottom")),
+  nav_item(uiOutput("synced", inline = TRUE)),
   nav_item(tip(actionButton("refresh", NULL, icon = bsicons::bs_icon("arrow-repeat"), class = "btn-nav"), "tip_refresh", "bottom")),
-  nav_item(uiOutput("synced", inline = TRUE))
+  nav_item(tip(tags$button(id = "fs_toggle", type = "button", class = "btn btn-default btn-nav", `aria-label` = "Full screen",
+                           tags$span(class = "fs-on", bsicons::bs_icon("arrows-fullscreen")),
+                           tags$span(class = "fs-off", bsicons::bs_icon("fullscreen-exit"))), "tip_fullscreen", "bottom"))
 )
 
 server <- function(input, output, session) {
@@ -91,7 +97,7 @@ server <- function(input, output, session) {
 
   db <- reactiveVal(DB0)
   stations <- reactiveVal(tryCatch(read_stations(), error = function(e) {
-    showNotification(conditionMessage(e), type = "error"); data.frame(camera_id = character(), lat = numeric(), lon = numeric(), set_at = character())
+    showNotification(conditionMessage(e), type = "error"); data.frame(camera_id = character(), lat = numeric(), lon = numeric(), alt = numeric(), set_at = character())
   }))
 
   observeEvent(input$refresh, {
@@ -105,8 +111,8 @@ server <- function(input, output, session) {
                                              type = "warning", duration = 12)
     else showNotification(tr("synced_ok", lang()), type = "message", duration = 3)
   })
-  output$synced <- renderUI(tags$span(class = "synced", title = tr("last_sync", lang()), bsicons::bs_icon("cloud-check"),
-                                      format(db()$synced, "%d/%m %H:%M")))
+  # icon only: the date moved to the hover text so the bar fits on one row
+  output$synced <- renderUI(tags$span(class = "synced", title = paste(tr("last_sync", lang()), format(db()$synced, "%d/%m %H:%M")), bsicons::bs_icon("cloud-check")))
 
   # identical for every visitor until the data or the camera stations change: cached app-wide (bindCache)
   obs_all <- reactive(build_obs(db(), stations())) |> bindCache(db()$synced, stations())

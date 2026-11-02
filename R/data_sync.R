@@ -63,9 +63,9 @@ sync_files <- function() {
   CACHE_DIR
 }
 
-# Camera stations: camera_id, lat, lon, set_at
+# Camera stations: camera_id, lat, lon, alt, set_at
 read_stations <- function() {
-  empty <- data.frame(camera_id = character(), lat = numeric(), lon = numeric(), set_at = character())
+  empty <- data.frame(camera_id = character(), lat = numeric(), lon = numeric(), alt = numeric(), set_at = character())
   path <- if (DATA_SOURCE == "drive") file.path(CACHE_DIR, STATIONS) else file.path(LOCAL_DIR, STATIONS)
   if (DATA_SOURCE == "drive") {
     drive_ready()
@@ -75,7 +75,9 @@ read_stations <- function() {
     googledrive::drive_download(f[1, ], path = path, overwrite = TRUE)
   }
   if (!file.exists(path)) return(empty)
-  utils::read.csv(path, stringsAsFactors = FALSE)
+  st <- utils::read.csv(path, stringsAsFactors = FALSE)
+  if (is.null(st$alt)) st$alt <- rep(NA_real_, nrow(st))  # files saved before altitudes existed
+  st
 }
 
 # ponytail: last write wins; add a modifiedTime check before writing if several people place cameras at once.
@@ -87,7 +89,7 @@ write_stations <- function(st) {
     error = function(e) {
       # service accounts have no storage quota outside Shared Drives: they can update stations.csv but not create it
       if (grepl("quota", conditionMessage(e), ignore.case = TRUE))
-        stop("Create an empty stations.csv (header: camera_id,lat,lon,set_at) in the Drive folder once, then try again.", call. = FALSE)
+        stop("Create an empty stations.csv (header: camera_id,lat,lon,alt,set_at) in the Drive folder once, then try again.", call. = FALSE)
       stop(e)
     })
   invisible(st)
@@ -197,11 +199,13 @@ build_obs <- function(db, stations) {
             "sky", "temp", "hum", "wx_src")
   p <- db$photos
   si <- match(p$camera, stations$camera_id)
+  set.seed(42)  # stable positions between refreshes
+  pp <- scatter_camera(stations$lat[si], stations$lon[si])
   # cameras only log temperature: sky and humidity come from ERA5 reanalysis at the photo's hour
   wx <- db$wx
   wi <- if (!is.null(wx)) match(paste(format(p$date, "%Y-%m-%d"), floor(p$hour)), paste(wx$date, wx$hour)) else rep(NA_integer_, nrow(p))
   photo <- frame_n(nrow(p), source = "photo", date = p$date, hour = p$hour, class = "Mamífero", family = NA, binomial = p$binomial,
-                      common_es = p$common_es, trail = NA, station = p$camera, lat = stations$lat[si], lon = stations$lon[si],
+                      common_es = p$common_es, trail = NA, station = p$camera, lat = pp$lat, lon = pp$lon,
                       prec = ifelse(is.na(si), NA, "station"), n = p$n, event = p$event,
                       sky = if (!is.null(wx)) era5_sky(wx$precip[wi], wx$cloud[wi]) else NA,
                       temp = ifelse(is.na(p$temp_c), if (!is.null(wx)) wx$temp[wi] else NA, p$temp_c),

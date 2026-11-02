@@ -2,6 +2,7 @@
 # Only openly licensed photos are kept (CC0 / CC BY / CC BY-SA / CC BY-NC); credit is stored for display.
 # Existing rows in ref/species_media.csv are kept, so re-running only fetches new species.
 # Run from project root: Rscript tools/fetch_species_images.R
+Sys.setenv(DATA_SOURCE = "local")  # .Renviron can point at Drive; species come from ./data
 source("R/geo.R"); source("R/data_clean.R"); source("R/data_sync.R")
 BUTTERFLY_REP <- eval(parse("R/mod_stats.R", encoding = "UTF-8")[[grep("^BUTTERFLY_REP", vapply(parse("R/mod_stats.R", encoding = "UTF-8"), function(e) deparse(e)[1], ""))]][[3]])
 OK_LICENSES <- c("cc0", "cc-by", "cc-by-sa", "cc-by-nc")
@@ -10,7 +11,8 @@ dir.create("www/species", showWarnings = FALSE)
 
 db <- load_db()
 sp <- sort(unique(stats::na.omit(c(db$photos$binomial, db$monkeys$binomial, db$herps$binomial, db$tracks$binomial))))
-sp <- c(setdiff(sp, "Homo sapiens"), unname(BUTTERFLY_REP))
+bf <- db$butterflies[db$butterflies$present, ]
+sp <- c(setdiff(sp, "Homo sapiens"), unname(BUTTERFLY_REP), paste(unique(bf$genus), "sp."))  # butterflies: one photo per genus, not per species (~20 MB more)
 old <- if (file.exists(out_csv)) utils::read.csv(out_csv, stringsAsFactors = FALSE) else NULL
 todo <- setdiff(sp, old$binomial)
 cat(length(todo), "species to fetch\n")
@@ -26,6 +28,9 @@ rows <- lapply(todo, function(b) {
   hit <- api(sprintf("taxa?q=%s&rank=%s&per_page=1", q, if (genus_only) "genus" else "species"))
   row <- data.frame(binomial = b, file = NA, common_en = NA, license = NA, attribution = NA, inat_url = NA)
   if (is.null(hit) || !length(hit$results)) { cat("  -", b, "(not found)\n"); return(row) }
+  # the search is fuzzy: never keep another taxon's photo
+  name <- sub(" sp\\.$", "", b)
+  if (!name %in% c(hit$results[[1]]$name, hit$results[[1]]$matched_term)) { cat("  -", b, "(other taxon:", hit$results[[1]]$name, ")\n"); return(row) }
   t <- api(paste0("taxa/", hit$results[[1]]$id))$results[[1]]
   row$common_en <- t$preferred_common_name %||% NA
   row$inat_url <- paste0("https://www.inaturalist.org/taxa/", t$id)

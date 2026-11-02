@@ -77,3 +77,81 @@ window.bigal = {
     };
   }
 };
+
+// Taxonomic tree tooltip: circular medallion, name, then records (monitoring) or species count (butterfly inventory)
+bigal.treeTip = function (lab) {
+  return function (p) {
+    var d = p.data || {}, h = d.img ? '<img class="bf-thumb tree-img" src="' + d.img + '" alt="">' : '';
+    h += '<b>' + p.name + '</b>';
+    if (d.inv) h += '<br>' + (d.n ? d.n + ' ' + lab.sp + ' · ' : '') + lab.inv;
+    else if (p.value != null && !isNaN(p.value)) h += '<br>' + p.value + ' ' + lab.reg;
+    if (d.genus_photo) h += '<br><small>' + lab.genus + '</small>';
+    return h;
+  };
+};
+// Clicking a legend name shows only that series; clicking it again shows them all
+bigal.legendIsolate = function (el) {
+  var c = echarts.getInstanceByDom(el); if (!c) return;
+  c.__solo = null;
+  c.off('legendselectchanged');
+  c.on('legendselectchanged', function (p) {
+    var names = Object.keys(p.selected), again = c.__solo === p.name;
+    names.forEach(function (n) { c.dispatchAction({ type: again || n === p.name ? 'legendSelect' : 'legendUnSelect', name: n }); });
+    c.__solo = again ? null : p.name;
+  });
+};
+// Species discovery: circular medallions beside the curve, each with a connector to its point (HTML over the chart, so photos crop
+// without distortion). Moving the mouse near any other point shows that species the same way, with a name label.
+bigal.discovery = function (el, d) {
+  var c = echarts.getInstanceByDom(el); if (!c) return;
+  var box = el.querySelector('.disc-layer');
+  if (!box) { box = document.createElement('div'); box.className = 'disc-layer'; el.appendChild(box); }
+  var R = 21, placed = [], hover = -1;
+  var at = function (i) { return c.convertToPixel({ seriesIndex: 0 }, [d.ms[i], d.cum[i]]); };
+  // First free spot, off the curve and inside the plot, so medallions never cover each other or the axis labels
+  function spot(p, prefer) {
+    var W = el.clientWidth, H = el.clientHeight, opts = [];
+    [66, 104, 145, 190].forEach(function (dist) { [prefer, -prefer].forEach(function (s) {
+      opts.push([p[0] + s * 0.62 * dist, p[1] + s * 0.78 * dist]);
+    }); });
+    var inside = opts.filter(function (o) { return o[0] > 50 + R && o[0] < W - 24 - R && o[1] > R + 4 && o[1] < H - 34 - R; });
+    var free = inside.filter(function (o) { return placed.every(function (q) { return Math.hypot(q[0] - o[0], q[1] - o[1]) > 2 * R + 6; }); });
+    return free[0] || null;
+  }
+  function line(p, x, y) {
+    return '<svg class="disc-line"><line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + x + '" y2="' + y + '"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5"/></svg>';
+  }
+  function med(i, x, y) {
+    return '<img class="bf-thumb disc-med" src="' + d.img[i] + '" alt="" style="left:' + (x - R) + 'px;top:' + (y - R) + 'px;width:' + (2 * R) + 'px;height:' + (2 * R) + 'px">';
+  }
+  function fixed(i, side) {
+    var p = at(i); if (!p || !d.img[i]) return '';
+    var s = spot(p, side); if (!s) return '';
+    placed.push(s);
+    return line(p, s[0], s[1]) + med(i, s[0], s[1]);
+  }
+  // The hovered species always shows, even over other medallions, on the side with more room. Species without a photo get the label only.
+  function hovered(i) {
+    var p = at(i); if (!p) return '';
+    var W = el.clientWidth, H = el.clientHeight, s = p[0] > W / 2 ? -1 : 1, up = p[1] > H / 2 ? -1 : 1;
+    var x = Math.min(Math.max(p[0] + s * 70, 50 + R), W - 24 - R), y = Math.min(Math.max(p[1] + up * 70, R + 4), H - 34 - R);
+    var lx = s > 0 ? 'left:' + (x + R + 6) + 'px' : 'right:' + (W - x + R + 6) + 'px';
+    return '<div class="disc-hover">' + line(p, x, y) + (d.img[i] ? med(i, x, y) : '') +
+      '<div class="disc-label" style="' + lx + ';top:' + (y - 22) + 'px"><b>' + d.name[i] + '</b><br>' + d.when[i] + ' · ' + d.src[i] + ' · #' + d.cum[i] + '</div></div>';
+  }
+  function draw() {
+    placed = [];
+    box.innerHTML = d.shown.map(function (i, k) { return fixed(i, k % 2 ? 1 : -1); }).join('') + (hover >= 0 ? hovered(hover) : '');
+  }
+  // nearest point within reach: a 7 px dot on a step curve is too small a target to rely on echarts' own hover
+  var zr = c.getZr();
+  zr.off('mousemove'); zr.off('globalout');
+  zr.on('mousemove', function (e) {
+    var best = -1, dist = 40;
+    d.ms.forEach(function (_, i) { var p = at(i); var m = p && Math.hypot(p[0] - e.offsetX, p[1] - e.offsetY); if (p && m < dist) { dist = m; best = i; } });
+    if (best !== hover) { hover = best; draw(); }
+  });
+  zr.on('globalout', function () { if (hover >= 0) { hover = -1; draw(); } });
+  c.off('finished'); c.on('finished', draw);
+  draw();
+};

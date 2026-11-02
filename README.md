@@ -68,7 +68,7 @@ The field data is **not included in this repository**. The app reads six xlsx wo
 
 - Column headers are matched loosely (accents, case and punctuation are ignored).
 - If a file is missing a required column, the app keeps its last good version and says which column is missing.
-- Camera positions placed in the app are stored in `stations.csv`, next to the xlsx files.
+- Camera positions are stored in `stations.csv`, next to the xlsx files and never in git. `tools/import_cameras.R` loads them from the partners' Word document. On the map, each photo appears at a stable random point around its camera, about 95% of them within 50 m.
 
 **Reference files** (`ref/`, committed):
 
