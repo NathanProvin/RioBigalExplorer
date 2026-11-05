@@ -89,6 +89,37 @@ bigal.treeTip = function (lab) {
     return h;
   };
 };
+// Taxonomic tree: clicking a branch redraws the tree from that branch; a breadcrumb over the chart goes back up.
+// Each render (filters changed) starts again from the full tree.
+bigal.treeReset = function (el) {
+  el.__tz = null;
+  var c = el.parentNode.querySelector('.tree-crumbs'); if (c) c.remove();
+};
+bigal.treeZoom = function (chart, p) {
+  var el = chart.getDom(), z = el.__tz || (el.__tz = { stack: [chart.getOption().series[0].data[0]] });
+  // treeAncestors: from echarts' virtual root down to the clicked node; keep the part below the node shown as root
+  var names = p.treeAncestors.map(function (a) { return a.name; }), node = z.stack[z.stack.length - 1];
+  names.slice(names.indexOf(node.name) + 1).forEach(function (n) {
+    node = (node.children || []).filter(function (c) { return c.name === n; })[0] || node;
+    if (z.stack.indexOf(node) < 0) z.stack.push(node);
+  });
+  bigal.treeShow(chart, el);
+};
+bigal.treeShow = function (chart, el) {
+  var z = el.__tz, root = z.stack[z.stack.length - 1];
+  chart.setOption({ series: [{ data: [root] }] });
+  var bar = el.parentNode.querySelector('.tree-crumbs');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'tree-crumbs'; el.parentNode.style.position = 'relative'; el.parentNode.appendChild(bar); }
+  bar.innerHTML = '';
+  if (z.stack.length < 2) { bar.remove(); return; }
+  z.stack.forEach(function (n, i) {
+    if (i) bar.appendChild(document.createTextNode(' › '));
+    var b = document.createElement(i < z.stack.length - 1 ? 'button' : 'b');
+    b.textContent = n.name;
+    if (b.tagName === 'BUTTON') { b.type = 'button'; b.onclick = function () { z.stack = z.stack.slice(0, i + 1); bigal.treeShow(chart, el); }; }
+    bar.appendChild(b);
+  });
+};
 // Clicking a legend name shows only that series; clicking it again shows them all
 bigal.legendIsolate = function (el) {
   var c = echarts.getInstanceByDom(el); if (!c) return;

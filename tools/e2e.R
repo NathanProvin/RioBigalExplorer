@@ -19,7 +19,8 @@ ec <- function(id) sprintf("echarts.getInstanceByDom(document.getElementById('%s
 drawn <- function(id) js(sprintf("(()=>{const c=document.querySelector('#%s canvas');if(!c||!c.width)return 0;return new Set(c.getContext('2d').getImageData(0,0,c.width,c.height).data).size})()", id))
 
 # navbar
-check("one-row navbar", js("document.querySelector('.navbar').offsetHeight") < 60)
+one_row <- function() js("document.querySelector('.navbar').offsetHeight <= 60 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-s')) || 1)")
+check("one-row navbar", one_row(), js("getComputedStyle(document.documentElement).getPropertyValue('--nav-s')"))
 check("full-screen button is last on the right", js("(()=>{const f=document.getElementById('fs_toggle').getBoundingClientRect();return [...document.querySelectorAll('.navbar .nav-item button, .navbar .nav-item .synced, #refresh')].every(e=>e.getBoundingClientRect().right<=f.right+1) && innerWidth-f.right<40})()"))
 click("#fs_toggle"); Sys.sleep(2)
 check("full-screen button enters", js("!!document.fullscreenElement"))
@@ -27,7 +28,7 @@ click("#fs_toggle"); Sys.sleep(2)
 check("full-screen button exits", js("!document.fullscreenElement"))
 check("Data quality tab hidden", js("!document.querySelector('a[data-value=quality]')"))
 js("(()=>{const s=document.createElement('style');s.id='wide';s.textContent='.navbar .nav-link{letter-spacing:.09em}';document.head.append(s);window.dispatchEvent(new Event('resize'))})()"); Sys.sleep(1)
-check("navbar fits with wider fonts", js("document.querySelector('.navbar').offsetHeight") < 60, js("document.body.className"))
+check("navbar fits with wider fonts", one_row(), js("document.body.className"))
 js("document.getElementById('wide').remove();window.dispatchEvent(new Event('resize'))"); Sys.sleep(1)
 
 check("tab icons and title visible", js("(()=>{const i=document.querySelector('.navbar .nav-link .bi'),t=document.querySelector('.navbar .brand > span');return getComputedStyle(i).display!=='none'&&getComputedStyle(t).display!=='none'})()"))
@@ -36,6 +37,8 @@ check("tab icons and title visible", js("(()=>{const i=document.querySelector('.
 fb <- ".bslib-sidebar-layout > .collapse-toggle"
 check("filter button on top", js(sprintf("(()=>{const t=document.querySelector('%s'),r=t.getBoundingClientRect();return t.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()", fb)))
 open_side <- function() js("document.querySelector('.bslib-sidebar-layout > .sidebar').getBoundingClientRect().width > 50")
+check("sidebar starts closed", !open_side())
+click(fb); Sys.sleep(2); check("filter button opens", open_side())
 click(fb); Sys.sleep(2); check("filter button closes", !open_side())
 shot("filters_closed")
 click(fb); Sys.sleep(2); check("filter button opens", open_side())
@@ -75,6 +78,12 @@ shot("tree")
 click(".tree-card .bslib-full-screen-enter"); Sys.sleep(3)
 check("tree full screen", js("document.querySelector('.tree-card').getAttribute('data-full-screen')") == "true" && js("document.getElementById('c_tree').offsetHeight") > 500)
 js("(document.querySelector('.bslib-full-screen-exit')||{click(){}}).click()"); Sys.sleep(2)
+check("tree square", abs(js("document.getElementById('c_tree').offsetHeight") - js("document.getElementById('c_tree').offsetWidth")) < 5)
+check("tree zooms into a branch and back", js(paste0("(()=>{const c=", ec("c_tree"), ",r=c.getOption().series[0].data[0],k=r.children[0].name;",
+  "bigal.treeZoom(c,{treeAncestors:[{name:''},{name:r.name},{name:k}]});",
+  "const ok=c.getOption().series[0].data[0].name===k&&!!document.querySelector('.tree-crumbs');",
+  "document.querySelector('.tree-crumbs button').click();",
+  "return ok&&c.getOption().series[0].data[0].name===r.name&&!document.querySelector('.tree-crumbs')})()")))
 invisible(xy("#c_discovery")); Sys.sleep(1)
 check("discovery medallions", js("document.querySelectorAll('#c_discovery .disc-med').length") >= 5)
 p <- jsonlite::fromJSON(js(paste0("(()=>{const c=", ec("c_discovery"), ",v=c.getOption().series[0].data[50].value,p=c.convertToPixel({seriesIndex:0},[v[0],v[1]]),r=document.getElementById('c_discovery').getBoundingClientRect();return JSON.stringify([r.x+p[0],r.y+p[1]])})()")))

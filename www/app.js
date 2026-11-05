@@ -96,10 +96,21 @@ $(document).on('click', '#pdf_export', async function () {
 });
 // Keep the navbar on one row: measures the bar itself, since label widths depend on the language and the browser's fonts
 function fitNav() {
-  const nav = document.querySelector('.navbar'), levels = ['nav-1', 'nav-2', 'nav-3', 'nav-4'];
-  if (!nav || innerWidth < 992) return;  // below this the bar collapses to a menu
+  const nav = document.querySelector('.navbar'), levels = ['nav-1', 'nav-2', 'nav-3', 'nav-4'], st = document.documentElement.style;
+  if (!nav) return;
+  st.removeProperty('--nav-s');
+  if (innerWidth < 992) return;  // below this the bar collapses to a menu
   document.body.classList.remove(...levels);
   for (const c of levels) { if (nav.offsetHeight <= 60) break; document.body.classList.add(c); }
+  if (nav.offsetHeight > 60) return;
+  // wide screens: grow the bar while it stays on one row (its one-row height grows with it)
+  let k = 0;
+  while (k < 24) {
+    st.setProperty('--nav-s', 1 + (k + 1) * .05);
+    if (nav.offsetHeight > 60 * (1 + (k + 1) * .05)) break;
+    k++;
+  }
+  st.setProperty('--nav-s', 1 + k * .05);
 }
 $(fitNav);
 $(window).on('resize load', fitNav);

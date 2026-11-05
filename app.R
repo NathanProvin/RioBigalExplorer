@@ -39,7 +39,7 @@ ui <- page_navbar(
     tags$link(rel = "icon", href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%231E4D2B'/></svg>")
   ),
   sidebar = sidebar(
-    id = "sb", width = 290, open = "desktop", class = "filters",
+    id = "sb", width = 290, open = "closed", class = "filters",
     title = tags$div(class = "sb-title", bsicons::bs_icon("funnel"), tt("filters")),
     tip(sliderInput("f_years", tt("years"), min = 2007, max = 2025, value = c(2007, 2025), sep = "", ticks = FALSE), "tip_f_years"),
     tip(selectizeInput("f_class", tt("class"), choices = NULL, multiple = TRUE, options = list(placeholder = "—")), "tip_f_class"),

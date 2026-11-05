@@ -360,3 +360,5 @@
 "cls_Insecto","Insecto","Insect"
 "bf_inventory","inventario, sin registros","inventory, no records"
 "bf_genus_photo","Foto del género","Genus photo"
+"imagery_from","imagen satelital %s","satellite image %s"
+"imagery_oldest","la más antigua disponible","oldest available"

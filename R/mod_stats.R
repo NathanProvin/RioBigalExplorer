@@ -50,11 +50,13 @@ stats_ui <- list(
         bslib::card_header(htmltools::span(class = "card-title", tt("t_podium")), info_icon("tip_podium")),
         shiny::uiOutput("podium"))
     ),
-    htmltools::tagAppendAttributes(chart_card("c_tree", "t_sunburst", "tip_sunburst", height = "1000px"), class = "tree-card"),
+    # square tree (CSS aspect-ratio) beside the two other charts: page scrolls past it in the margin, the wheel over it zooms
     bslib::layout_columns(
-      col_widths = c(7, 5),
-      chart_card("c_discovery", "t_discovery", "tip_discovery", height = "400px", footer = shiny::uiOutput("newcomers")),
-      chart_card("c_trail_sim", "t_trail_sim", "tip_trail_sim", height = "400px")
+      col_widths = c(7, 5), fill = FALSE,
+      htmltools::tagAppendAttributes(chart_card("c_tree", "t_sunburst", "tip_sunburst", height = "auto"), class = "tree-card"),
+      bslib::layout_column_wrap(width = 1, fill = FALSE,
+        chart_card("c_discovery", "t_discovery", "tip_discovery", height = "400px", footer = shiny::uiOutput("newcomers")),
+        chart_card("c_trail_sim", "t_trail_sim", "tip_trail_sim", height = "400px"))
     ),
     chart_card("c_elev", "t_elev", "tip_elev", height = "300px", head = shiny::uiOutput("elev_pick", inline = TRUE),
                footer = htmltools::span(class = "small text-muted", tt("elev_note"))),
@@ -523,12 +525,14 @@ taxo_tree <- function(o, lang, nm = identity, bf = NULL) {
                    formatter = htmlwidgets::JS(sprintf("bigal.treeTip(%s)", jsonlite::toJSON(labels, auto_unbox = TRUE)))),
     series = list(list(type = "tree", data = list(tree), layout = "radial", symbol = "circle", symbolSize = 6, roam = TRUE,
                        top = "15%", bottom = "15%", left = "15%", right = "15%",  # room for the species names outside the circle
-                       initialTreeDepth = -1, expandAndCollapse = TRUE, animationDuration = 400,
+                       initialTreeDepth = -1, expandAndCollapse = FALSE, animationDuration = 400,  # a click zooms into the branch (bigal.treeZoom)
                        lineStyle = list(color = "#CFC6AE", width = 1, curveness = 0.4),
                        label = list(fontSize = 9, color = COL$muted), emphasis = list(focus = "ancestor"),
                        labelLayout = list(hideOverlap = TRUE),  # about 750 leaves: overlapping names would merge into a solid band
                        blur = list(itemStyle = list(opacity = 0.55), lineStyle = list(opacity = 0.55), label = list(opacity = 0.6))))))
-  on_click(e, "function(p){ if (p.data && !p.data.children && !p.data.inv) Shiny.setInputValue('sunburst_click', p.data.key || p.name, {priority: 'event'}); }")
+  e <- on_click(e, paste0("function(p){ if (p.data && p.data.children) return bigal.treeZoom(this, p); ",
+                          "if (p.data && !p.data.inv) Shiny.setInputValue('sunburst_click', p.data.key || p.name, {priority: 'event'}); }"))
+  htmlwidgets::onRender(e, "function(el) { bigal.treeReset(el); }")
 }
 
 # First record of each species through time (all sources), with photo markers for recent & threatened species
@@ -1424,7 +1428,7 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
     track_heat(count_by(t[t$binomial %in% sp, ], mo, binomial), "mo", unname(months), sp, lang) |> cat_axis()
   })
   output$c_tr_size <- echarts4r::renderEcharts4r({
-    t <- tk(); lang <- l(); t <- t[!is.na(t$len) & !is.na(t$wid) & t$len < 40 & t$wid < 40, ]
+    t <- tk(); lang <- l(); t <- t[!is.na(t$len) & !is.na(t$wid) & t$len <= 20 & t$wid <= 20, ]
     if (!nrow(t)) return(empty_chart(lang))
     sp <- top_species(t, 7)
     pts <- function(d) lapply(seq_len(nrow(d)), function(i) c(d$len[i], d$wid[i]))
@@ -1442,8 +1446,8 @@ stats_server <- function(input, output, session, obs, src, db, stations, lang, s
       grid = list(left = 40, right = 56, top = 36, bottom = 56, containLabel = TRUE),
       legend = list(bottom = 0, textStyle = list(color = COL$muted, fontSize = 10, fontStyle = "italic"), itemWidth = 14, itemHeight = 14),
       tooltip = list(formatter = htmlwidgets::JS("function(p){ var v = p.componentType === 'markPoint' ? p.data.coord : p.value; return '<i>'+p.seriesName+'</i>'+(p.componentType === 'markPoint' ? ' · <b>'+p.name+'</b>' : '')+'<br>'+v[0]+' × '+v[1]+' cm'; }")),
-      xAxis = list(type = "value", name = tr("length_cm", lang), nameLocation = "end", splitLine = list(lineStyle = list(color = COL$line))),
-      yAxis = list(type = "value", name = tr("width_cm", lang), nameTextStyle = list(align = "left"), splitLine = list(lineStyle = list(color = COL$line))),
+      xAxis = list(type = "value", min = 0, max = 20, name = tr("length_cm", lang), nameLocation = "end", splitLine = list(lineStyle = list(color = COL$line))),
+      yAxis = list(type = "value", min = 0, max = 20, name = tr("width_cm", lang), nameTextStyle = list(align = "left"), splitLine = list(lineStyle = list(color = COL$line))),
       series = ser))
   })
 

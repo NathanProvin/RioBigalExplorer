@@ -476,6 +476,28 @@ body.nav-4 .navbar .navbar-brand { margin-right: .2rem; }
 .btn-3d input:checked + span { background: var(--green); color: #fff; }
 .btn-3d input:focus-visible + span { outline: 2px solid var(--ochre); outline-offset: 2px; }
 /* filter button: outside the sidebar's resize handle (12 px, z-index 1001), which otherwise takes its clicks */
-.bslib-sidebar-layout > .collapse-toggle { transform: translateX(38px); width: 1.5rem; z-index: 1002; border: 2px solid var(--ochre) !important; }
-.bslib-sidebar-layout.sidebar-collapsed > .collapse-toggle { transform: translateX(-17px); }  /* flush with the window edge when closed */
-.toolbox { left: 2.2rem; }  /* clear of the filter button */
+.bslib-sidebar-layout > .collapse-toggle { transform: translateX(38px); width: 2.4rem; height: 3.4rem; z-index: 1002; border: 3px solid var(--ochre) !important;
+  box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.bslib-sidebar-layout > .collapse-toggle .collapse-icon { width: 1.5rem; height: 1.5rem; }
+.bslib-sidebar-layout.sidebar-collapsed > .collapse-toggle { transform: translateX(-1px); }  /* flush with the window edge when closed */
+.toolbox { left: 3rem; }  /* clear of the filter button */
+/* navbar grows with --nav-s (set by fitNav on wide screens; 1 = laptop look). The shrink levels nav-1..4 are more specific and win. */
+.navbar { padding-block: calc(.35rem * var(--nav-s, 1)); }
+.navbar .nav-link { font-size: calc(.83rem * var(--nav-s, 1)); padding-inline: calc(.38rem * var(--nav-s, 1)) !important; }
+.navbar .brand { font-size: calc(1.05rem * var(--nav-s, 1)); }
+.navbar .navbar-nav { column-gap: calc(.2rem * var(--nav-s, 1)); }
+#names .radio-inline span { padding: calc(.1rem * var(--nav-s, 1)) calc(.38rem * var(--nav-s, 1)); font-size: calc(.68rem * var(--nav-s, 1)); }
+#lang .radio-inline span { min-width: calc(1.9rem * var(--nav-s, 1)); padding: calc(.1rem * var(--nav-s, 1)) calc(.3rem * var(--nav-s, 1)); font-size: calc(.68rem * var(--nav-s, 1)); }
+.btn-pdf { width: calc(1.85rem * var(--nav-s, 1)); height: calc(1.85rem * var(--nav-s, 1)); font-size: calc(.55rem * var(--nav-s, 1)); }
+.btn-pdf .bi { width: calc(.68rem * var(--nav-s, 1)); height: calc(.68rem * var(--nav-s, 1)); }
+.navbar .btn-nav { padding: calc(.12rem * var(--nav-s, 1)) calc(.38rem * var(--nav-s, 1)); font-size: calc(.82rem * var(--nav-s, 1)); }
+.synced { font-size: calc(.75rem * var(--nav-s, 1)); }
+/* Overview tree: square, beside discovery + trail similarity; breadcrumb when zoomed into a branch */
+.tree-card #c_tree { height: auto !important; aspect-ratio: 1; flex: none !important; }
+.tree-card:not([data-full-screen="true"]) { flex: 0 0 auto !important; }  /* its grid cell would stretch it to the charts beside it */
+.tree-crumbs { position: absolute; top: .4rem; left: .75rem; z-index: 3; display: flex; gap: .35rem; align-items: center; flex-wrap: wrap;
+  font-size: .85rem; color: var(--muted); background: rgba(251,248,240,.9); border-radius: .5rem; padding: .15rem .5rem; }
+.tree-crumbs button { border: 0; background: none; padding: 0; color: var(--green); font-weight: 600; }
+.tree-crumbs button:hover { text-decoration: underline; }
+.tree-crumbs b { color: var(--green-dk); }
+.count-img { color: var(--green); }  /* past satellite image date, map timeline */

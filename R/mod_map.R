@@ -4,6 +4,9 @@ COLOR_BY <- c("source", "species", "class", "family", "trail", "moon", "hour", "
 OTHER_COL <- "#B8B3A3"
 RAMP <- grDevices::colorRampPalette(c("#FBEFC5", "#E9B44C", "#C4502F", "#7A2618"))  # warm sequential, reads on satellite imagery
 HOUR_COL <- c(night = "#2B3A67", twilight = "#D9822B", day = "#E8C547")
+# Past satellite images over the reserve (Esri World Imagery Wayback, from 2014), shown by the timeline. Built by tools/fetch_wayback.R.
+WAYBACK <- if (file.exists("ref/wayback.csv")) utils::read.csv("ref/wayback.csv", colClasses = c("integer", "Date", "Date"))
+WAYBACK_URL <- "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/%d/{z}/{y}/{x}"
 
 map_ui <- function() {
   sw <- function(id, key, tipkey, value = TRUE, icon = NULL, col = NULL) {
@@ -109,7 +112,9 @@ color_scheme <- function(o, by, lang, nm = identity) {
 }
 
 map_server <- function(input, output, session, obs, db, stations, lang, spn) {
+  hist_shown <- NA  # Wayback release currently drawn over the satellite basemap
   output$map <- leaflet::renderLeaflet({
+    hist_shown <<- NA
     b <- db()$balises
     leaflet::leaflet(options = leaflet::leafletOptions(preferCanvas = TRUE, zoomControl = FALSE)) |>
       leaflet::addProviderTiles("Esri.WorldImagery", group = "sat") |>
@@ -123,6 +128,20 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
     other <- setdiff(c("sat", "topo"), input$basemap)
     leaflet::leafletProxy("map") |> leaflet::showGroup(input$basemap) |> leaflet::hideGroup(other)
   }, ignoreInit = TRUE)
+
+  # Timeline on: the satellite image of that time (latest capture before the date; the oldest one before 2014)
+  hist_img <- shiny::reactive({
+    if (!length(WAYBACK) || !nrow(WAYBACK) || !isTRUE(input$anim_on) || is.null(input$anim_t)) return(NULL)
+    WAYBACK[max(1, findInterval(as.Date(input$anim_t), WAYBACK$captured)), ]
+  })
+  shiny::observe({
+    w <- hist_img(); r <- if (is.null(w)) NA else w$release
+    if (identical(r, hist_shown)) return()  # the slider moves every 300 ms: only swap tiles when the image changes
+    hist_shown <<- r
+    p <- leaflet::leafletProxy("map") |> leaflet::removeTiles("sat_hist")
+    if (!is.na(r)) leaflet::addTiles(p, sprintf(WAYBACK_URL, r), layerId = "sat_hist", group = "sat",
+                                     attribution = "Esri World Imagery Wayback")
+  })
 
   # 3D terrain view (www/app.js): MapLibre over the leaflet map, trails and balises draped on the relief
   shiny::observeEvent(input$lyr_3d, {
@@ -235,8 +254,12 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
     # photos whose camera has no position yet are invisible: say so
     hidden <- if (isTRUE(input$lyr_photo)) sum(obs()$source == "photo" & is.na(obs()$lat)) else 0
     hint <- if (hidden > 0) htmltools::span(class = "count-hint", bsicons::bs_icon("camera"), sprintf(tr("photos_hidden", l), format(hidden, big.mark = " ")))
+    w <- hist_img()
+    img <- if (!is.null(w) && !identical(input$basemap, "topo"))
+      htmltools::span(class = "count-hint count-img", bsicons::bs_icon("image"), sprintf(tr("imagery_from", l), format(w$captured, "%m/%Y")),
+                      if (as.Date(input$anim_t) < w$captured) paste0(" (", tr("imagery_oldest", l), ")"))
     htmltools::tagList(t, htmltools::tags$b(format(nrow(o), big.mark = " ")), tr("records", l), " · ",
-                       htmltools::tags$b(length(unique(stats::na.omit(o$binomial)))), tr("species_n", l), hint)
+                       htmltools::tags$b(length(unique(stats::na.omit(o$binomial)))), tr("species_n", l), hint, img)
   })
 
   # Animation slider follows the data's date range
