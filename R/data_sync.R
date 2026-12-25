@@ -108,7 +108,8 @@ parse_cached <- function(reader, path, ...) {
   .parsed[[key]]$res
 }
 
-READERS <- list(photos = read_photos, monkeys = read_monkeys, herps = read_herps, tracks = read_tracks, butterflies = read_butterflies)
+READERS <- list(photos = read_photos, monkeys = read_monkeys, herps = read_herps, tracks = read_tracks, butterflies = read_butterflies,
+                birds = read_birds)
 
 # Build the whole database. A file that fails to parse (missing columns, unreadable) keeps its previous
 # good version from `prev` and the error is reported instead of crashing the app.
@@ -132,6 +133,7 @@ load_db <- function(prev = NULL) {
   db$balises <- tryCatch(parse_cached(build_balises, files[["balises"]]), error = function(e) {
     db$errors <<- c(db$errors, conditionMessage(e)); prev$balises
   })
+  if (!is.null(db$birds)) db$birds[c("family", "order")] <- ref$tax[match(db$birds$genus, ref$tax$genus), c("family", "order")]
   # a monitoring point names its trail exactly, while the sheets' Transecto can list several trails
   point_trail <- function(d) {
     if (is.null(d) || is.null(db$balises) || !nrow(d)) return(d)
@@ -228,13 +230,21 @@ build_obs <- function(db, stations) {
                       sky = NA, temp = NA, hum = NA, wx_src = NA)
   o <- rbind(photo[cols], monkey[cols], herp[cols], track[cols])
   o <- add_taxonomy(o, db$tax, db$fam)
-  o$iucn <- if (exists("SPECIES_MEDIA") && !is.null(SPECIES_MEDIA$iucn)) SPECIES_MEDIA$iucn[match(o$binomial, SPECIES_MEDIA$binomial)] else NA
+  o$ec <- sp_ec(o$binomial)
   o$year <- as.integer(format(o$date, "%Y"))
   o$month <- as.integer(format(o$date, "%m"))
   o$ym <- as.Date(format(o$date, "%Y-%m-01"))
   o$moon <- moon_phase(o$date)
   o$rid <- seq_len(nrow(o))
   o
+}
+
+# Reserve checklists (birds, butterflies), one row per species: no dates, places or counts, so they never add records
+build_inv <- function(db) {
+  k <- c("class", "order", "family", "genus", "binomial", "common_es", "common_en", "ec")
+  m <- db$butterflies
+  if (!is.null(m)) { m <- m[m$present & is_sp(m$binomial) & !duplicated(paste(m$present, m$binomial)), ]; m[c("common_es", "common_en")] <- rep(NA_character_, nrow(m)) }
+  rbind(db$birds[k], m[k])
 }
 
 # ---- data quality -------------------------------------------------------------------------
@@ -267,7 +277,8 @@ quality_issues <- function(db, stations) {
         "LT", db$herps$lt, "value_out_of_range"),
     unresolved(db$tracks, TRUE),
     one(db$tracks, !is.na(db$tracks$balise) & !db$tracks$balise %in% db$balises$code, "Lugar", db$tracks$km, "balise_unknown"),
-    one(db$tracks, is.na(db$tracks$trail) & !is.na(clean_chr(db$tracks$trail_raw)), "trail", db$tracks$trail_raw, "trail_unrecognized")
+    one(db$tracks, is.na(db$tracks$trail) & !is.na(clean_chr(db$tracks$trail_raw)), "trail", db$tracks$trail_raw, "trail_unrecognized"),
+    if (!is.null(db$birds)) one(db$birds, is.na(db$birds$family), "Scientific Name", db$birds$binomial_raw, "genus_no_taxonomy")
   )
   q <- do.call(rbind, out)
   cams <- setdiff(unique(stats::na.omit(db$photos$camera)), stations$camera_id)

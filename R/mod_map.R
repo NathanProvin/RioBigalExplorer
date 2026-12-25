@@ -52,6 +52,10 @@ map_ui <- function() {
         )
       )
     ),
+    # first visit only: www/app.js shows it and remembers that it was closed. Its text is intro_text in i18n/translation.csv
+    htmltools::div(id = "intro", class = "glass intro", hidden = NA,
+      htmltools::h2(tt("intro_title")), htmltools::p(tt("intro_text")),
+      htmltools::tags$button(type = "button", class = "btn btn-primary btn-sm", tt("intro_ok"))),
     shiny::uiOutput("map_legend"),
     htmltools::div(class = "glass map-count", shiny::uiOutput("map_count", inline = TRUE))
   )
@@ -61,7 +65,7 @@ popup_html <- function(o, lang) {
   img <- sp_img(o$binomial)
   # a handful of distinct pills / icons: build each once and look them up (htmltools per record took ~9 s for 13k points)
   pills <- vapply(names(IUCN_COL), function(k) as.character(iucn_pill(k, lang)), "")
-  pill <- unname(pills[o$iucn %||% rep(NA, nrow(o))]); pill[is.na(pill)] <- ""
+  pill <- unname(pills[o$ec %||% rep(NA, nrow(o))]); pill[is.na(pill)] <- ""
   icons <- vapply(SOURCE_ICON, function(i) as.character(html_icon(i)), "")
   sprintf("<div class='pop'>%s<div><div class='pop-src' style='--c:%s'>%s %s</div><b><i>%s</i></b> %s<br>%s<div class='pop-meta'>%s · %s<br>%s: %s</div></div></div>",
           ifelse(is.na(img), "", sprintf("<img class='pop-img' src='%s'>", img)),
@@ -88,7 +92,9 @@ color_scheme <- function(o, by, lang, nm = identity) {
                   legend = data.frame(label = trv(names(SOURCE_COL), "src", lang), col = unname(SOURCE_COL), italic = FALSE,
                                       icon = unname(SOURCE_ICON))),
     species = { r <- cat_top(o$binomial, nm(o$binomial)); r$legend$italic <- identical(nm, identity); r },
-    class = cat_top(o$class, trv(o$class, "cls", lang), 3),
+    class = { k <- names(CLASS_COL)[names(CLASS_COL) %in% o$class]
+              list(col = ifelse(is.na(o$class), OTHER_COL, unname(CLASS_COL[o$class])),
+                   legend = data.frame(label = trv(k, "cls", lang), col = unname(CLASS_COL[k]), italic = FALSE)) },
     family = cat_top(o$family),
     trail = list(col = ifelse(is.na(TRAIL_COL[o$trail]), OTHER_COL, unname(TRAIL_COL[o$trail])),
                  legend = data.frame(label = c(names(TRAIL_COL)[names(TRAIL_COL) %in% o$trail], tr("no_trail", lang)),
@@ -259,7 +265,7 @@ map_server <- function(input, output, session, obs, db, stations, lang, spn) {
       htmltools::span(class = "count-hint count-img", bsicons::bs_icon("image"), sprintf(tr("imagery_from", l), format(w$captured, "%m/%Y")),
                       if (as.Date(input$anim_t) < w$captured) paste0(" (", tr("imagery_oldest", l), ")"))
     htmltools::tagList(t, htmltools::tags$b(format(nrow(o), big.mark = " ")), tr("records", l), " · ",
-                       htmltools::tags$b(length(unique(stats::na.omit(o$binomial)))), tr("species_n", l), hint, img)
+                       htmltools::tags$b(length(unique(o$binomial[is_sp(o$binomial)]))), tr("species_map", l), hint, img)
   })
 
   # Animation slider follows the data's date range

@@ -1,4 +1,4 @@
-# Readers for the five workbooks -> tidy data frames, plus the shared normalizers.
+# Readers for the xlsx workbooks -> tidy data frames, plus the shared normalizers.
 # Every sheet is read as text and parsed here, so type drift in edited xlsx files can't break readxl.
 
 NA_TOKENS <- c("", "?", "??", "???", "n/a", "na", "nd", "-", "_", ".", "x?", "sp. sp.", "sin avistamiento")
@@ -54,7 +54,7 @@ clean_binomial <- function(x, synonyms = NULL) {
   x <- gsub("\\b(cf|aff)\\.?\\s", "", x, ignore.case = TRUE)
   w <- strsplit(tolower(x), " ")
   out <- vapply(w, function(v) {
-    v <- v[v != ""]
+    v <- sub("[,;]+$", "", v); v <- v[v != ""]  # "Mazama sp," is a genus, not a species
     if (!length(v) || is.na(v[1]) || v[1] %in% c("sp", "sp.", "?")) return(NA_character_)
     g <- paste0(toupper(substr(v[1], 1, 1)), substr(v[1], 2, nchar(v[1])))
     if (length(v) == 1 || v[2] %in% c("sp", "sp.", "spe", "?", "spp", "spp.")) return(paste(g, "sp."))
@@ -165,7 +165,7 @@ read_text <- function(path, sheet, skip = 0) {
 # Pick the sheet whose name matches `pattern`, otherwise the first one (sheet names carry dates that change).
 find_sheet <- function(path, pattern) {
   s <- readxl::excel_sheets(path)
-  s[grep(pattern, s, ignore.case = TRUE)[1]] %||% s[1]
+  s[c(grep(pattern, s, ignore.case = TRUE), 1)[1]]
 }
 
 with_common <- function(x, file, sheet, d) {
@@ -331,6 +331,27 @@ read_butterflies <- function(path, syn = NULL) {
   miss <- is.na(x$family)
   x$family[miss] <- fam$family[match(x$genus[miss], fam$genus)]
   x$binomial <- ifelse(is.na(x$species), paste(x$genus, "sp."), paste(x$genus, x$species))
+  x$class <- "Insecto"; x$order <- "Lepidoptera"; x$ec <- NA  # no Red List of Ecuador for butterflies
+  x
+}
+
+# Reserve bird checklist: one row per species, no dates or places. Family and order come from ref/taxonomy.csv (load_db).
+BIRD_ABUNDANCE <- c("A", "VC", "C", "FC", "U", "R", "VR")  # most to least abundant
+read_birds <- function(path, syn = NULL) {
+  sh <- find_sheet(path, "birds|aves")
+  d <- read_text(path, sh)
+  x <- pick(d, c(common_en = "^englishname", common_es = "^spanishname", binomial_raw = "^scientificname", habitat = "^habitat",
+                 iucn = "^iucn", ec = "^ecredlist", evidence = "^evidence", abundance = "^abundance"),
+            need = c("binomial_raw", "habitat", "iucn", "ec", "evidence", "abundance"), path)
+  x <- with_common(x, path, sh, d)
+  x$binomial <- clean_binomial(x$binomial_raw)
+  x <- x[!is.na(x$binomial) & !duplicated(x$binomial), ]  # a species listed twice keeps its first row
+  x$genus <- sub(" .*", "", x$binomial); x$class <- "Ave"
+  for (v in c("common_en", "common_es", "habitat")) x[[v]] <- clean_chr(x[[v]])
+  for (v in c("iucn", "ec", "abundance")) x[[v]] <- toupper(clean_chr(x[[v]]))
+  # "Sp,R,P" and "Sp,P,R" are the same evidence: always written in the order P, R, Sp
+  ev <- strsplit(tolower(ifelse(is.na(x$evidence), "", x$evidence)), "[^a-z]+")
+  x$evidence <- vapply(ev, function(v) paste(c("P", "R", "Sp")[c("p", "r", "sp") %in% v], collapse = "+"), "")
   x
 }
 
@@ -345,10 +366,13 @@ load_ref <- function(dir = "ref") {
 
 # Locate each workbook in a folder by name pattern (friends may bump version suffixes like "PU 61" -> "PU 62").
 FILE_PATTERNS <- c(photos = "global", monkeys = "primates|monos", herps = "herpeto", tracks = "tracks|huellas",
-                   balises = "coordenadas", butterflies = "butterfly|mariposa")
+                   balises = "coordenadas", butterflies = "butterfly|mariposa", birds = "birds|aves")
 find_files <- function(dir) {
   f <- list.files(dir, pattern = "\\.xlsx$", full.names = TRUE)
   f <- f[!grepl("^~\\$", basename(f))]
-  f <- f[order(file.mtime(f), decreasing = TRUE)]  # an old and a new version can both match: newest wins
+  # an old and a new version can both match: the higher "PU nn" in the name wins, then the newest file. Dates alone fail on Drive,
+  # where the old workbooks were uploaded after the new ones. shortcut: a new version without a PU number loses to one that has it
+  pu <- suppressWarnings(as.integer(sub(".*PU ?([0-9]+).*", "\\1", basename(f)))); pu[is.na(pu)] <- 0L
+  f <- f[order(pu, file.mtime(f), decreasing = TRUE)]
   vapply(FILE_PATTERNS, function(p) f[grep(p, basename(f), ignore.case = TRUE)[1]] %||% NA_character_, "")
 }

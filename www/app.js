@@ -71,7 +71,7 @@ $(document).on('click', '#pdf_export', async function () {
     const map = pane.querySelector('.map-wrap');
     const name = (document.querySelector('.navbar .nav-link.active')?.textContent || '').trim();
     const day = new Date().toISOString().slice(0, 10);
-    const skip = n => !(n.classList && n.matches('.toolbox, .leaflet-control-zoom, .maplibregl-ctrl-group, .placing-banner, .info, .tooltip, .bslib-full-screen-enter'));
+    const skip = n => !(n.classList && n.matches('.toolbox, .intro, .leaflet-control-zoom, .maplibregl-ctrl-group, .placing-banner, .info, .btn-png, .tooltip, .bslib-full-screen-enter'));
     const opts = { filter: skip, pixelRatio: 2, quality: .92, backgroundColor: '#F6F1E4',
                    fontEmbedCSS: await fontCSS() };
     const pdf = new jspdf.jsPDF({ orientation: map ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
@@ -116,6 +116,12 @@ $(fitNav);
 $(window).on('resize load', fitNav);
 $(document).on('shiny:idle', fitNav);
 document.fonts?.ready.then(fitNav);
+
+// First visit: a short welcome on the map, shown until it is closed once in this browser
+$(() => {
+  let seen = false; try { seen = !!localStorage.introSeen; } catch (e) { /* storage blocked: show it each time */ }
+  $('#intro').prop('hidden', seen).on('click', 'button', () => { $('#intro').prop('hidden', true); try { localStorage.introSeen = 1; } catch (e) { /* idem */ } });
+});
 
 // Full-screen button in the navbar
 $(document).on('click', '#fs_toggle', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());

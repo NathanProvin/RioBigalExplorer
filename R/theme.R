@@ -9,8 +9,18 @@ PAL <- c("#2F7D32", "#D9822B", "#1F7FA8", "#C9A227", "#8E4C9E", "#6E8B1E", "#3C4
 # Butterfly families, on the page and in its charts
 BF_COL <- c(Nymphalidae = PAL[1], Riodinidae = PAL[2], Hesperiidae = PAL[3], Lycaenidae = PAL[4], Pieridae = PAL[5], Papilionidae = PAL[6])
 
+# Bird orders on the Birds page, largest first; the smaller orders share BD_OTHER (dark enough for white headers)
+BD_OTHER <- "#7E7967"
+BD_COL <- c(Passeriformes = PAL[1], Apodiformes = PAL[2], Piciformes = PAL[3], Accipitriformes = PAL[4], Psittaciformes = PAL[5],
+            Falconiformes = PAL[6], Strigiformes = PAL[7], Columbiformes = PAL[8])
+
 # Fixed entity -> colour (colour follows the entity, never its rank)
 SOURCE_COL <- c(photo = PAL[1], monkey = PAL[2], herp = PAL[3], track = PAL[8])
+# Animal classes, everywhere a class is coloured (tree, map, herp rates); kept apart from the source colours above.
+# Validated: mammal / amphibian / reptile on all pairs, the five on adjacent pairs.
+CLASS_COL <- c("Mamífero" = "#A65A2E", "Anfibio" = PAL[7], "Reptil" = "#0E9488", "Ave" = PAL[5], "Insecto" = PAL[4])
+# Bird abundance, abundant to very rare: one ordered scale, darker = rarer
+ABUNDANCE_COL <- c(A = "#E0A526", VC = "#DD8432", C = "#CE5F3C", FC = "#B03F4C", U = "#8A2C5C", R = "#612562", VR = "#3A1D55")
 # Trail colours = legend of the reserve's PDF map, so the team recognises them
 TRAIL_COL <- c("Bigal Trail" = "#C500FF", "Payamino Trail" = "#38A800", "Piha Trail" = "#E1E1E1",
                "Palms Trail" = "#A87001", "PNS Trail" = "#FF5500", "Hot Lip Loop" = "#FFE6E6",

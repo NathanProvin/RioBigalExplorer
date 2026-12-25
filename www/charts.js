@@ -78,48 +78,19 @@ window.bigal = {
   }
 };
 
-// Taxonomic tree tooltip: circular medallion, name, then records (monitoring) or species count (butterfly inventory)
-bigal.treeTip = function (lab) {
-  return function (p) {
-    var d = p.data || {}, h = d.img ? '<img class="bf-thumb tree-img" src="' + d.img + '" alt="">' : '';
-    h += '<b>' + p.name + '</b>';
-    if (d.inv) h += '<br>' + (d.n ? d.n + ' ' + lab.sp + ' · ' : '') + lab.inv;
-    else if (p.value != null && !isNaN(p.value)) h += '<br>' + p.value + ' ' + lab.reg;
-    if (d.genus_photo) h += '<br><small>' + lab.genus + '</small>';
-    return h;
-  };
+// Hover label shared by the HTML / SVG charts (tree, treemaps, bird abundance)
+bigal.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+bigal.showTip = (e, html) => {
+  let t = document.querySelector('.bf-tip');
+  if (!t) { t = document.createElement('div'); t.className = 'bf-tip'; document.body.appendChild(t); }
+  if (t.__html !== html) { t.innerHTML = t.__html = html; }  // same target: keep its picture
+  t.style.display = 'block';
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px';
+  t.style.top = Math.max(e.clientY - t.offsetHeight - 10, 8) + 'px';
 };
-// Taxonomic tree: clicking a branch redraws the tree from that branch; a breadcrumb over the chart goes back up.
-// Each render (filters changed) starts again from the full tree.
-bigal.treeReset = function (el) {
-  el.__tz = null;
-  var c = el.parentNode.querySelector('.tree-crumbs'); if (c) c.remove();
-};
-bigal.treeZoom = function (chart, p) {
-  var el = chart.getDom(), z = el.__tz || (el.__tz = { stack: [chart.getOption().series[0].data[0]] });
-  // treeAncestors: from echarts' virtual root down to the clicked node; keep the part below the node shown as root
-  var names = p.treeAncestors.map(function (a) { return a.name; }), node = z.stack[z.stack.length - 1];
-  names.slice(names.indexOf(node.name) + 1).forEach(function (n) {
-    node = (node.children || []).filter(function (c) { return c.name === n; })[0] || node;
-    if (z.stack.indexOf(node) < 0) z.stack.push(node);
-  });
-  bigal.treeShow(chart, el);
-};
-bigal.treeShow = function (chart, el) {
-  var z = el.__tz, root = z.stack[z.stack.length - 1];
-  chart.setOption({ series: [{ data: [root] }] });
-  var bar = el.parentNode.querySelector('.tree-crumbs');
-  if (!bar) { bar = document.createElement('div'); bar.className = 'tree-crumbs'; el.parentNode.style.position = 'relative'; el.parentNode.appendChild(bar); }
-  bar.innerHTML = '';
-  if (z.stack.length < 2) { bar.remove(); return; }
-  z.stack.forEach(function (n, i) {
-    if (i) bar.appendChild(document.createTextNode(' › '));
-    var b = document.createElement(i < z.stack.length - 1 ? 'button' : 'b');
-    b.textContent = n.name;
-    if (b.tagName === 'BUTTON') { b.type = 'button'; b.onclick = function () { z.stack = z.stack.slice(0, i + 1); bigal.treeShow(chart, el); }; }
-    bar.appendChild(b);
-  });
-};
+bigal.hideTip = () => { const t = document.querySelector('.bf-tip'); if (t) t.style.display = 'none'; };
+// Photos on iNaturalist's servers come in sizes: the 75 px one is enough for a small disc
+bigal.thumb = (src, px) => px <= 60 ? src.replace(/^(https:.*\/)small\./, '$1square.') : src;
 // Clicking a legend name shows only that series; clicking it again shows them all
 bigal.legendIsolate = function (el) {
   var c = echarts.getInstanceByDom(el); if (!c) return;

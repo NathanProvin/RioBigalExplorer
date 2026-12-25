@@ -3098,16 +3098,16 @@
   },
   "files": {
     "app.R": {
-      "checksum": "ab6d71180abe6bf51956d7f3c388e25a"
+      "checksum": "c5fbbf68fbe5517ef52c1cddc9002a43"
     },
     "i18n/translation.csv": {
-      "checksum": "91ae64780508d43a03c0c220ebb951fd"
+      "checksum": "df339caaf4940b0ff20cf7575d505e5a"
     },
     "R/data_clean.R": {
-      "checksum": "f5a7442ca9140415157b1fc96f02a392"
+      "checksum": "76224499568e86a89952dea7b6732939"
     },
     "R/data_sync.R": {
-      "checksum": "2d7c64021ff84c83bc3d1f78e7212933"
+      "checksum": "c51bfffbd65e7bc32b4d5376d7ea9bb8"
     },
     "R/geo.R": {
       "checksum": "d3527b4cc429593f80420bd3f5d12955"
@@ -3116,19 +3116,19 @@
       "checksum": "a23de58c402f66ce188eae3e1b491266"
     },
     "R/icons.R": {
-      "checksum": "a2687dc05e274e31d5a8e6373e478846"
+      "checksum": "b358c7f712be6639b2daf1515a03b21d"
     },
     "R/media.R": {
-      "checksum": "9bc394515a148698651e35629f56ac7a"
+      "checksum": "8211d75fa22b54ec9881cb47718eab44"
     },
     "R/mod_map.R": {
-      "checksum": "749875de3d8372c0915d5ed28c1b72fe"
+      "checksum": "92733dce80b4bb518a8ee2e86b808570"
     },
     "R/mod_stats.R": {
-      "checksum": "8ef0c33964ca57f94b2ccb40708cb505"
+      "checksum": "54074059c364c2f3531dd443d81139a7"
     },
     "R/theme.R": {
-      "checksum": "fc352a9b1047bda489e925e4c7879597"
+      "checksum": "dbecdaa758593c49c8abcf51166c1dac"
     },
     "ref/balise_alt.csv": {
       "checksum": "4be1e90f066dda3c91f15468358aa977"
@@ -3139,26 +3139,35 @@
     "ref/family_order.csv": {
       "checksum": "6463e5bae8831a78df9bcd39f0300c65"
     },
+    "ref/redlist_ec.csv": {
+      "checksum": "0915f5f728029bcde92a0e748b8d8ebc"
+    },
     "ref/species_media.csv": {
-      "checksum": "12789eb89dcf80e2f572c4b8e5e9084f"
+      "checksum": "67f13bf9251f9dbc978ffba4b72c44db"
+    },
+    "ref/species_photos.csv": {
+      "checksum": "3b9d35c198905e5ebcfa3346f0ba5586"
     },
     "ref/synonyms.csv": {
-      "checksum": "23a7f5ecb1ac9ce82176bde2eed27645"
+      "checksum": "d33e3bc7b44323b402bdacd7ac93175d"
     },
     "ref/taxonomy.csv": {
-      "checksum": "af26dbb00010cfa99cab6eb96ad2ebc2"
+      "checksum": "bd96a1de0ce5c1a597b1d95b3e056cd0"
+    },
+    "ref/wayback.csv": {
+      "checksum": "c0dd84cac073a98c20b93cb1ea7899cc"
     },
     "ref/weather_hourly.csv.gz": {
       "checksum": "aceda8c4480f692cb8e2addcc061a1a1"
     },
     "www/app.js": {
-      "checksum": "e454dee588e30005bf26e51ea902bd37"
+      "checksum": "951f922867d5cd23a72f3b1973acf025"
     },
     "www/butterflies.js": {
-      "checksum": "3714dd97cefea121b944144e2fff3b5b"
+      "checksum": "8bae193b6e964095fd022bbf6f232480"
     },
     "www/charts.js": {
-      "checksum": "1fca7ec528657569284b78dd25b5091e"
+      "checksum": "ec91df8b24728dcc0d45a38b07c4ee11"
     },
     "www/species/_sp_.jpg": {
       "checksum": "27656de8b3de60724adec6cb97cdd1b1"
@@ -3171,6 +3180,9 @@
     },
     "www/species/Actinote_sp_.jpg": {
       "checksum": "b890c08a7611a18e834ab1e2435613e4"
+    },
+    "www/species/Actitis_macularius.jpg": {
+      "checksum": "3d9ac11af2232d30e84b7afcc9f0b8dd"
     },
     "www/species/Adelpha_sp_.jpg": {
       "checksum": "76fa969f1397a5abc675076ad22b13b8"
@@ -3217,6 +3229,9 @@
     "www/species/Ancyluris_meliboeus.jpg": {
       "checksum": "268f8c2251a7126de91edb26aaaedb51"
     },
+    "www/species/Anhima_cornuta.jpg": {
+      "checksum": "d94a321b75e9992f4ffc400510559860"
+    },
     "www/species/Anolis_fuscoauratus.jpg": {
       "checksum": "d04a33c6de1cb32a180568ac33fa5e15"
     },
@@ -3244,8 +3259,17 @@
     "www/species/Antirrhea_sp_.jpg": {
       "checksum": "d4b5bb79d687c2a5566eb11ceac3abd2"
     },
+    "www/species/Anurolimnas_castaneiceps.jpg": {
+      "checksum": "fb3cb06f02a7756870e88e60e82c9109"
+    },
     "www/species/Aotus_vociferans.jpg": {
       "checksum": "37f6a00249c608009086026adc6d4c6c"
+    },
+    "www/species/Ara_chloropterus.jpg": {
+      "checksum": "5a4ebc589991530dc88050f155c56693"
+    },
+    "www/species/Ara_militaris.jpg": {
+      "checksum": "f28675a692784dbee912c9546b02dccd"
     },
     "www/species/Arawacus_sp_.jpg": {
       "checksum": "829d82eaa91f8d8227898d4e2b2db7bd"
@@ -3295,11 +3319,17 @@
     "www/species/Atractus_occipitoalbus.jpg": {
       "checksum": "86c5f18cb02daf24be845070067e8695"
     },
+    "www/species/Atticora_tibialis.jpg": {
+      "checksum": "eb7af472f9284b70aaa9e47fccedaa9f"
+    },
     "www/species/Aurina_sp_.jpg": {
       "checksum": "d13291a24af9fe22413bbf6758a3c5a1"
     },
     "www/species/Baeotus_sp_.jpg": {
       "checksum": "3b4f52a5ccc43bd2c77f5839e54fdb4e"
+    },
+    "www/species/Baryphthengus_martii.jpg": {
+      "checksum": "0931375c8e88d703c09a78614fda4bf1"
     },
     "www/species/Battus_polydamas.jpg": {
       "checksum": "8a491b394cb68f0180ddc776653ba32d"
@@ -3334,11 +3364,17 @@
     "www/species/Brevioleria_sp_.jpg": {
       "checksum": "f599fd908635520cd962a015766502e8"
     },
+    "www/species/Brotogeris_cyanoptera.jpg": {
+      "checksum": "cc8d5315bb892bc3610d99cf2126bf0b"
+    },
     "www/species/Bungalotis_sp_.jpg": {
       "checksum": "4726346d356428addb2ac6839c8709e8"
     },
     "www/species/Burnsius_sp_.jpg": {
       "checksum": "15a5ad297064eca4361fce3b25ddc10f"
+    },
+    "www/species/Buteogallus_solitarius.jpg": {
+      "checksum": "9120049b9dfe5ff4f8ddc6a40f5b147a"
     },
     "www/species/Cabassous_unicinctus.jpg": {
       "checksum": "d724aee1e96e4a5d296801d01112b773"
@@ -3367,6 +3403,12 @@
     "www/species/Camissecla_sp_.jpg": {
       "checksum": "2ce47edee8c7f27593a951a3c937e1fc"
     },
+    "www/species/Capito_auratus.jpg": {
+      "checksum": "f4ee337fb8353d0bcc97d8dc7318756b"
+    },
+    "www/species/Cardellina_canadensis.jpg": {
+      "checksum": "434ad314d4708965a8c1e970fd387e35"
+    },
     "www/species/Cariomothis_sp_.jpg": {
       "checksum": "2f0383c0a0261344ed334d57d176f814"
     },
@@ -3381,6 +3423,9 @@
     },
     "www/species/Catagramma_sp_.jpg": {
       "checksum": "5506fdf5871c9093590b3e096c96fe18"
+    },
+    "www/species/Catharus_ustulatus.jpg": {
+      "checksum": "b76605dd41b9339c9ee8f6d286de07f2"
     },
     "www/species/Catoblepia_sp_.jpg": {
       "checksum": "83aca04c43fb06e27ee60491e41c07f8"
@@ -3403,8 +3448,17 @@
     "www/species/Cercosaura_argulus.jpg": {
       "checksum": "98c73873e45a7cfd963fbcaaad57f5ec"
     },
+    "www/species/Chaetocercus_bombus.jpg": {
+      "checksum": "c7206dce7d0d9a04860517465d667f53"
+    },
+    "www/species/Chaetura_pelagica.jpg": {
+      "checksum": "44af8f13afaa3b64718a098c9477500c"
+    },
     "www/species/Chamaelimnas_sp_.jpg": {
       "checksum": "2ec531b2b433334636e1a54fb8a36a49"
+    },
+    "www/species/Chamaeza_campanisona.jpg": {
+      "checksum": "dad410933a591b6c1edb938c764cc4ae"
     },
     "www/species/Charis_sp_.jpg": {
       "checksum": "dde145cb87594631c2ca5b9ad1ad6389"
@@ -3421,8 +3475,14 @@
     "www/species/Chironius_fuscus.jpg": {
       "checksum": "f686fcf317b72e24f9f1f6cd8af27e39"
     },
+    "www/species/Chironius_sp_.jpg": {
+      "checksum": "58a0ea91e4e5612cf1615fe4d5d644a5"
+    },
     "www/species/Chloreuptychia_sp_.jpg": {
       "checksum": "f6b13d08ab314f087eaf365e2dc2c49e"
+    },
+    "www/species/Chlorospingus_flavigularis.jpg": {
+      "checksum": "dc6560e5dd618e478a25f93d664abe92"
     },
     "www/species/Cissia_sp_.jpg": {
       "checksum": "4634e123eaa9574cac776a951da4dd0c"
@@ -3439,17 +3499,29 @@
     "www/species/Cogia_sp_.jpg": {
       "checksum": "df7b14345fd7038b3c1cee14fda710c6"
     },
+    "www/species/Conopophaga_aurita.jpg": {
+      "checksum": "8470309a1a9d017947eb409ae7b0e0b8"
+    },
     "www/species/Consul_sp_.jpg": {
       "checksum": "7eefbfbfea93ce8bc08cf726040a3546"
     },
+    "www/species/Coragyps_atratus.jpg": {
+      "checksum": "21b30334d8fcda92e11139260167ec3c"
+    },
     "www/species/Crocozona_sp_.jpg": {
       "checksum": "c62db045cd8a8ae0fa45a0b2e34cac2d"
+    },
+    "www/species/Crotophaga_ani.jpg": {
+      "checksum": "cd3613e22e0d0abb334320bc14360723"
     },
     "www/species/Cuniculus_paca.jpg": {
       "checksum": "2d78c2c4cee53e1eadef6b20df8bd915"
     },
     "www/species/Cupido_sp_.jpg": {
       "checksum": "a74c96412849de225d3786069f06f7a7"
+    },
+    "www/species/Cyanocorax_violaceus.jpg": {
+      "checksum": "5c6fd9c6a93872633973ed5461920f3d"
     },
     "www/species/Cyclosemia_sp_.jpg": {
       "checksum": "9d11ae87da69bdc6d5af160b1f651c51"
@@ -3520,6 +3592,9 @@
     "www/species/Dismorphia_sp_.jpg": {
       "checksum": "38d4046894aa79ca8683aa78c0a94a4e"
     },
+    "www/species/Donacobius_atricapilla.jpg": {
+      "checksum": "64573681979aa3dad965241966bf4844"
+    },
     "www/species/Doxocopa_sp_.jpg": {
       "checksum": "31a8a73d2a5f63352991f8a1513e16e1"
     },
@@ -3531,6 +3606,9 @@
     },
     "www/species/Drymoluber_dichrous.jpg": {
       "checksum": "de3cf05cd4835558eda8ae6a20f5b24e"
+    },
+    "www/species/Drymophila_devillei.jpg": {
+      "checksum": "ee421d048712fd693772ecbc24fa5a10"
     },
     "www/species/Dynamine_sp_.jpg": {
       "checksum": "d46579904b0c65a0d718baf2e8ef6a43"
@@ -3592,6 +3670,9 @@
     "www/species/Eunogyra_sp_.jpg": {
       "checksum": "148fd938e6fb1bf5b4a624b392f22518"
     },
+    "www/species/Euphonia_xanthogaster.jpg": {
+      "checksum": "5cdfa0e620f20371b793a74f98e1f5a4"
+    },
     "www/species/Euptychia_sp_.jpg": {
       "checksum": "1452b219da632c268c516f8983e297f7"
     },
@@ -3601,11 +3682,17 @@
     "www/species/Eurybia_sp_.jpg": {
       "checksum": "da3f7cad3dbbb81b8c42a8e0eb3f5b6e"
     },
+    "www/species/Eurypyga_helias.jpg": {
+      "checksum": "dcfd7f386417f35d7d04c544b399bb1d"
+    },
     "www/species/Eurytides_sp_.jpg": {
       "checksum": "ad4731bd1467226c515596bde8c3d1a2"
     },
     "www/species/Euselasia_sp_.jpg": {
       "checksum": "11eb9245bf09074e1a4d857cedf47429"
+    },
+    "www/species/Falco_deiroleucus.jpg": {
+      "checksum": "71cbdaab261982fda88edf1e78d49940"
     },
     "www/species/Forbestra_sp_.jpg": {
       "checksum": "9a326e4b8264c9589dc8bc330ce51170"
@@ -3622,8 +3709,14 @@
     "www/species/Gargina_sp_.jpg": {
       "checksum": "937ba37e1a795b74b5e6b4b140a98138"
     },
+    "www/species/Glyphorynchus_spirurus.jpg": {
+      "checksum": "56310efe514dc3a96556a17794da2470"
+    },
     "www/species/Godyris_sp_.jpg": {
       "checksum": "e251c7650d9c0c23439ac9619b736e99"
+    },
+    "www/species/Grallaria_guatimalensis.jpg": {
+      "checksum": "20c4b791f7d2d06d88c8e245d75701e6"
     },
     "www/species/Gunayan_sp_.jpg": {
       "checksum": "8c83ac73154d3df9c2aa2bc2693586c9"
@@ -3640,11 +3733,17 @@
     "www/species/Harjesia_sp_.jpg": {
       "checksum": "9e8b38ad116e034d531a5f755c1fc9da"
     },
+    "www/species/Harpia_harpyja.jpg": {
+      "checksum": "b4981d22879e75b9442874183fe024a6"
+    },
     "www/species/Helias_sp_.jpg": {
       "checksum": "323bc66be514bbccc741d1747918880c"
     },
     "www/species/Heliconius_sp_.jpg": {
       "checksum": "9e4e3e611f9eba81accce1c1fa295b3f"
+    },
+    "www/species/Heliodoxa_gularis.jpg": {
+      "checksum": "e74f558ac6e0774419e8c93cbcdc9715"
     },
     "www/species/Heliopetes_sp_.jpg": {
       "checksum": "35be6179adf03c0c3969a46aa9dd7d80"
@@ -3660,6 +3759,9 @@
     },
     "www/species/Herpailurus_yagouaroundi.jpg": {
       "checksum": "332b2eca199b49bfc4857a8ff566cd67"
+    },
+    "www/species/Herpsilochmus_frater.jpg": {
+      "checksum": "3abd956d63d023b067df51e5740a3216"
     },
     "www/species/Historis_sp_.jpg": {
       "checksum": "76cc9bdd4b729ad8608805b78cb32268"
@@ -3700,6 +3802,9 @@
     "www/species/Hypsiboas_sp_.jpg": {
       "checksum": "3ceefd7e3aa18bce8f1d7f8ae4f4bcb9"
     },
+    "www/species/Ibycter_americanus.jpg": {
+      "checksum": "fd6bde92d451c5259c0b88c30b6754f4"
+    },
     "www/species/Iliana_sp_.jpg": {
       "checksum": "1a9cd942c253ab22415ab7ac0f4510d7"
     },
@@ -3718,6 +3823,9 @@
     "www/species/Ithomia_sp_.jpg": {
       "checksum": "118c3a08bae687176a9ad3b149cc98e3"
     },
+    "www/species/Jacamerops_aureus.jpg": {
+      "checksum": "68e32aaf8db87e7fbedf573c9a6a61ce"
+    },
     "www/species/Jemadia_sp_.jpg": {
       "checksum": "edf81e801f18e869c1c51ff3d493b80b"
     },
@@ -3729,6 +3837,9 @@
     },
     "www/species/Lagothrix_lagothricha.jpg": {
       "checksum": "1ff739546ebca87c5c1b4710572ca274"
+    },
+    "www/species/Laniisoma_buckleyi.jpg": {
+      "checksum": "03efcd630f222cf665cb051fd3fe57f4"
     },
     "www/species/Laothus_sp_.jpg": {
       "checksum": "752c6d82e02ab7f2aaf5710670c7a221"
@@ -3811,8 +3922,14 @@
     "www/species/Mechanitis_sp_.jpg": {
       "checksum": "239a197c3563e5cae673f3c3746b74e9"
     },
+    "www/species/Megaceryle_torquata.jpg": {
+      "checksum": "6f7138f45cc654d056bfa917a1869668"
+    },
     "www/species/Megeuptychia_sp_.jpg": {
       "checksum": "cf5093a76fa3f039448c73064f777da7"
+    },
+    "www/species/Melanerpes_cruentatus.jpg": {
+      "checksum": "4181a7b4d927efaea310edc592526439"
     },
     "www/species/Melanis_sp_.jpg": {
       "checksum": "6ccf427cf528558288da72e58127132d"
@@ -3868,6 +3985,9 @@
     "www/species/Modica_sp_.jpg": {
       "checksum": "bd933ff2d9ebe6680fb350beada24dce"
     },
+    "www/species/Morphnus_guianensis.jpg": {
+      "checksum": "70623b3578061619cc03b2f7e5d1603a"
+    },
     "www/species/Morpho_helenor.jpg": {
       "checksum": "5318916f527c8a567294a3cd4fc0c169"
     },
@@ -3877,11 +3997,17 @@
     "www/species/Mustela_africana.jpg": {
       "checksum": "ebcaa39e60d3aaa5e417e757db30122e"
     },
+    "www/species/Myiotriccus_ornatus.jpg": {
+      "checksum": "b10d6fb2e2432a79e512cf6e32b9e31c"
+    },
     "www/species/Myoprocta_pratti.jpg": {
       "checksum": "7723f82513c2162e68032025cc6de17d"
     },
     "www/species/Myrmecophaga_tridactyla.jpg": {
       "checksum": "2711fa65ac99973c7fb0728444930734"
+    },
+    "www/species/Myrmotherula_behni.jpg": {
+      "checksum": "1edc75f89e1ee139e34ee90bb42bd1c1"
     },
     "www/species/Myscelia_sp_.jpg": {
       "checksum": "ca71f5439951ed56dbbd2bcf57c83301"
@@ -3889,11 +4015,17 @@
     "www/species/Myselasia_sp_.jpg": {
       "checksum": "70b5924e95d241b71c1bb118b2c3d421"
     },
+    "www/species/Nannopterum_brasilianum.jpg": {
+      "checksum": "3e076f87c57e12adc910b50f3d0b30b8"
+    },
     "www/species/Napaea_sp_.jpg": {
       "checksum": "1f5e1bfe8bc4cdec3e4941a13693b3e5"
     },
     "www/species/Nasua_nasua.jpg": {
       "checksum": "7a9db2f6e80296fd6083ea8853b3c52f"
+    },
+    "www/species/Neomorphus_geoffroyi.jpg": {
+      "checksum": "31a8428c885470ec7fba8de2f67acb05"
     },
     "www/species/Nessaea_sp_.jpg": {
       "checksum": "eae5ae66683569a6b8f5fbe7f0544fd6"
@@ -3910,8 +4042,17 @@
     "www/species/Notheme_sp_.jpg": {
       "checksum": "ecc7e9d54c7017883ba1587293813422"
     },
+    "www/species/Nothocrax_urumutum.jpg": {
+      "checksum": "2379672bfb9c75d389b36dfb00f60bd9"
+    },
     "www/species/Nyctelius_sp_.jpg": {
       "checksum": "c98ae3f9b00d806645781540e3e9254c"
+    },
+    "www/species/Nyctibius_grandis.jpg": {
+      "checksum": "6a43eb03c98c20ae4ed64d9498dbc6a8"
+    },
+    "www/species/Nyctidromus_albicollis.jpg": {
+      "checksum": "244c4040f937ebb5551bada81341fc45"
     },
     "www/species/Nymphargus_mariae.jpg": {
       "checksum": "75d3de8f5bfcecb4b12e467a820b95e7"
@@ -3921,6 +4062,12 @@
     },
     "www/species/Nymphidium_sp_.jpg": {
       "checksum": "35f9ca3812e1b5db3b6383d648d88355"
+    },
+    "www/species/Nystalus_obamai.jpg": {
+      "checksum": "50339ccc0b99b1e67a84a843a731ea2a"
+    },
+    "www/species/Odontophorus_speciosus.jpg": {
+      "checksum": "b83a48c62c92c6ffea9a23ab53c4de66"
     },
     "www/species/Oecomys_bicolor.jpg": {
       "checksum": "c548c7e3a7aeb934120d3e7a3f2aa5a2"
@@ -3961,8 +4108,14 @@
     "www/species/Oxyrhopus_petolarius.jpg": {
       "checksum": "8c336385387cb527b415b45aaa3283af"
     },
+    "www/species/Pachyramphus_polychopterus.jpg": {
+      "checksum": "bba48e1384cb4b0e185c970ebc1b73c7"
+    },
     "www/species/Panacea_sp_.jpg": {
       "checksum": "5352fa7fff8b237abf356b20159e0128"
+    },
+    "www/species/Pandion_haliaetus.jpg": {
+      "checksum": "1530bf1dd32b360e2eef8372168af88e"
     },
     "www/species/Panoquina_sp_.jpg": {
       "checksum": "f48e06cd070d13beaea09e9d84fd10d2"
@@ -3990,6 +4143,9 @@
     },
     "www/species/Passova_sp_.jpg": {
       "checksum": "846bcf48cd7c33023042288337464cd2"
+    },
+    "www/species/Patagioenas_plumbea.jpg": {
+      "checksum": "224b06f2d10ae0a2b236a743ba98d747"
     },
     "www/species/Pecari_sp_.jpg": {
       "checksum": "e29144b5258510a6c3c7a97870175b00"
@@ -4027,6 +4183,9 @@
     "www/species/Philaethria_sp_.jpg": {
       "checksum": "e8907fe82bd1cfe03151875b707a3788"
     },
+    "www/species/Phlogophilus_hemileucurus.jpg": {
+      "checksum": "05d15a2be43ad1bc2aad7487fb024310"
+    },
     "www/species/Phocides_sp_.jpg": {
       "checksum": "3f1ad2cd1eebd88f1cf9820ba695a0ac"
     },
@@ -4041,6 +4200,12 @@
     },
     "www/species/Pierella_sp_.jpg": {
       "checksum": "1eb3914e92da45a674d86385a5a3d44c"
+    },
+    "www/species/Pipreola_chlorolepidota.jpg": {
+      "checksum": "2935609b7766ca2ef1b37529f6af4542"
+    },
+    "www/species/Piranga_rubra.jpg": {
+      "checksum": "b90e96388eb51ffcd16d2f355401c329"
     },
     "www/species/Pirascca_sp_.jpg": {
       "checksum": "be09d0ca095774dbd41e113ce1e694d6"
@@ -4087,6 +4252,9 @@
     "www/species/Pristimantis_diadematus.jpg": {
       "checksum": "79bebaa773d184efe0e59efa4ae7f563"
     },
+    "www/species/Pristimantis_enigmaticus.jpg": {
+      "checksum": "f90a11fc5313b6cad1398a0afd4b0415"
+    },
     "www/species/Pristimantis_lanthanites.jpg": {
       "checksum": "0fed23dedc7ea91c6030b52d8e6ae7bc"
     },
@@ -4105,6 +4273,9 @@
     "www/species/Procyon_cancrivorus.jpg": {
       "checksum": "e9b0980efd5a0926cacccf70f4eb9945"
     },
+    "www/species/Psarocolius_angustifrons.jpg": {
+      "checksum": "9572f0089e8dc734ae273f66e8815cf1"
+    },
     "www/species/Pseudeuptychia_sp_.jpg": {
       "checksum": "68b16852d81981dc7d3524070d6841ae"
     },
@@ -4117,6 +4288,9 @@
     "www/species/Pseudoscada_sp_.jpg": {
       "checksum": "401a8c6856b45dedaff4ce9cad8ddc9f"
     },
+    "www/species/Psophia_crepitans.jpg": {
+      "checksum": "dab3b2d8f5fcd74813272c8f6aa6643b"
+    },
     "www/species/Psoralis_sp_.jpg": {
       "checksum": "28370364a3b3f782be033a6bdeafe356"
     },
@@ -4125,6 +4299,9 @@
     },
     "www/species/Pteronymia_sp_.jpg": {
       "checksum": "f391db4a4d06125f8a842cbda6977aa8"
+    },
+    "www/species/Pulsatrix_melanota.jpg": {
+      "checksum": "d202d0fb59933e3712cc3a117df924b2"
     },
     "www/species/Puma_concolor.jpg": {
       "checksum": "7e0adef66e749ea1458056259770e8e9"
@@ -4150,6 +4327,9 @@
     "www/species/Racta_sp_.jpg": {
       "checksum": "2bf5aa838b06b76961f84eac4e436b78"
     },
+    "www/species/Ramphastos_tucanus.jpg": {
+      "checksum": "f27b8f4650d1a20519f493b1d65977c0"
+    },
     "www/species/Ranitomeya_variabilis.jpg": {
       "checksum": "b7261703c9ceab6b34bfc432c0944ce7"
     },
@@ -4174,6 +4354,9 @@
     "www/species/Rhipidomys_leucodactylus.jpg": {
       "checksum": "ba4b616f4df06eb7e6ab3444820b0655"
     },
+    "www/species/Rupornis_magnirostris.jpg": {
+      "checksum": "30905a53e5e68ae1edcf1e11da783348"
+    },
     "www/species/Saimiri_cassiquiarensis.jpg": {
       "checksum": "3f621578a9ec00d73bce29779ef64660"
     },
@@ -4195,11 +4378,17 @@
     "www/species/Scinax_sp_.jpg": {
       "checksum": "b3f21302a624ce9bca1a7954764aec82"
     },
+    "www/species/Scytalopus_atratus.jpg": {
+      "checksum": "2491c568f58a84915d8af73b0a96b2f9"
+    },
     "www/species/Selenophanes_sp_.jpg": {
       "checksum": "26876651c8140c0c3994a07ca2daa1c4"
     },
     "www/species/Semomesia_sp_.jpg": {
       "checksum": "dc6bf26d7bf3b2077fdbba48e0fec2d6"
+    },
+    "www/species/Setophaga_cerulea.jpg": {
+      "checksum": "dc60e85bf7611590e1a319c5a82f7c51"
     },
     "www/species/Siderone_sp_.jpg": {
       "checksum": "4d7d9272b0497ac7d1a6bc395ef0c8f8"
@@ -4213,6 +4402,9 @@
     "www/species/Siproeta_sp_.jpg": {
       "checksum": "246020d02e69e1b89d4c0bcdd39fef89"
     },
+    "www/species/Snowornis_subalaris.jpg": {
+      "checksum": "822ba920be6a062fa44d4f55f98ce07c"
+    },
     "www/species/Sophista_sp_.jpg": {
       "checksum": "3b24cd8da05afbb519f18a5a42952e3e"
     },
@@ -4225,6 +4417,12 @@
     "www/species/Spioniades_sp_.jpg": {
       "checksum": "e0e76a476a2939197a54810e3051b5d0"
     },
+    "www/species/Spizaetus_melanoleucus.jpg": {
+      "checksum": "23f810230fbda136de3a4581ed7ea1ad"
+    },
+    "www/species/Spizaetus_tyrannus.jpg": {
+      "checksum": "82928fc3fdda859e344e91efef1da98e"
+    },
     "www/species/Splendeuptychia_sp_.jpg": {
       "checksum": "77b2f3f9bc8096f2c8f060c8ba18d31d"
     },
@@ -4234,8 +4432,14 @@
     "www/species/Staphylus_sp_.jpg": {
       "checksum": "54f6a723d0e71cf0a57c4b46b3217188"
     },
+    "www/species/Steatornis_caripensis.jpg": {
+      "checksum": "801f11d9a475e9b086a9e4c22974c41c"
+    },
     "www/species/Strephonota_sp_.jpg": {
       "checksum": "168b6f4ce1ee22d3ee3eb5bc115be10d"
+    },
+    "www/species/Streptoprocne_zonaris.jpg": {
+      "checksum": "8eb126a69fdc5919ed4ce6df6d7e1687"
     },
     "www/species/Strymon_sp_.jpg": {
       "checksum": "921dd7165446225c14c9289b77247fa5"
@@ -4291,6 +4495,9 @@
     "www/species/Teratophthalma_sp_.jpg": {
       "checksum": "225d46336c747cc097caddb027a46be3"
     },
+    "www/species/Terenotriccus_erythrurus.jpg": {
+      "checksum": "fa095fe84605c8533efdee3106cd2971"
+    },
     "www/species/Thecadactylus_solimoensis.jpg": {
       "checksum": "ec7f8e29181b53369d94f5fc56158b67"
     },
@@ -4312,17 +4519,44 @@
     "www/species/Tigridia_sp_.jpg": {
       "checksum": "ae5277835f4f6c5aa914ea124b2a4fb9"
     },
+    "www/species/Tigrisoma_fasciatum.jpg": {
+      "checksum": "9dfd8302e6b478624dc1367ba08cf200"
+    },
+    "www/species/Tinamus_major.jpg": {
+      "checksum": "f4f1c60dd08be690b07d518837dc4201"
+    },
+    "www/species/Tinamus_tao.jpg": {
+      "checksum": "476c061dba42a8270035f21e317960a3"
+    },
+    "www/species/Touit_stictopterus.jpg": {
+      "checksum": "5feaf29543b7f8ee7f36485d671429ad"
+    },
     "www/species/Tremarctos_ornatus.jpg": {
       "checksum": "c6774b645267156f411497fe4cc0cc65"
     },
     "www/species/Trina_sp_.jpg": {
       "checksum": "8c3a127756cfd9f72f29ca6f3c0f002b"
     },
+    "www/species/Troglodytes_musculus.jpg": {
+      "checksum": "fec6d78746ff1fe882f2f31ec4c5e5d6"
+    },
+    "www/species/Trogon_viridis.jpg": {
+      "checksum": "c2d18eefb7bb172a4d29cd192f71cdb1"
+    },
+    "www/species/Tyranneutes_stolzmanni.jpg": {
+      "checksum": "8e11169026d9f0e45e8491f014ac42fe"
+    },
     "www/species/Vertica_sp_.jpg": {
       "checksum": "b852a23dd26351388f9817bd539f618a"
     },
     "www/species/Vettius_sp_.jpg": {
       "checksum": "62a1a9da6606b16936606275a964b5e7"
+    },
+    "www/species/Vireolanius_leucotis.jpg": {
+      "checksum": "ac3c385a07bd4f76737f4c30ab56eb98"
+    },
+    "www/species/Volatinia_jacarina.jpg": {
+      "checksum": "54a3c8af751a6da0fb12a741aa70191e"
     },
     "www/species/Xenophanes_sp_.jpg": {
       "checksum": "e2f1b8afbdd0b3da79ff13bd16b4538c"
@@ -4346,7 +4580,10 @@
       "checksum": "d0f73cbbe054a584f0e320d45fc358d4"
     },
     "www/styles.css": {
-      "checksum": "c9c5cc8bdbe66a0d537a2047cd2e4ebe"
+      "checksum": "cc0beb5c702e2e40db7ab88fbc3ba38c"
+    },
+    "www/tree.js": {
+      "checksum": "11b9a524cc7e5ef1b57fc4f90c6e3b7d"
     }
   },
   "users": null

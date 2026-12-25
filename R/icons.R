@@ -54,7 +54,7 @@ SHAPES <- list(
 FA_ICONS <- c("camera", "binoculars", "frog", "paw", "leaf", "tree", "mound", "water", "hill-rockslide", "seedling", "spa",
               "feather", "circle", "utensils", "arrows-left-right", "person-running", "volume-high", "bed", "pause", "people-arrows", "face-smile",
               "ruler-vertical", "moon", "sun", "triangle-exclamation", "cat", "shuffle", "cloud-sun", "cloud", "cloud-rain", "smog",
-              "route", "gem", "droplet", "shoe-prints", "mars", "venus", "egg", "temperature-half", "mountain-sun", "xmark", "sitemap")
+              "route", "gem", "droplet", "shoe-prints", "mars", "venus", "egg", "crow", "microphone", "temperature-half", "mountain-sun", "xmark", "sitemap")
 ICON_PATH <- c(stats::setNames(vapply(FA_ICONS, fa_path, ""), FA_ICONS), unlist(SHAPES))
 ICON_BOX <- c(stats::setNames(lapply(FA_ICONS, fa_box), FA_ICONS), lapply(SHAPES, function(s) c(0, 0, 100, 100)))
 ICON_BOX[c("monkey", "hoof", "tapir", "tadpole")] <- list(c(18, 8, 80, 84), c(20, 16, 60, 76), c(12, 10, 76, 76), c(10, 12, 90, 76))  # tight crops
@@ -81,14 +81,16 @@ SKY_ICON <- c("Despejado" = "sun", "Parcial" = "cloud-sun", "Nublado" = "cloud",
 SKY_COL <- c("Despejado" = "#E8B84A", "Parcial" = "#9DB4C0", "Nublado" = "#7C8B99", "Lluvia" = "#3C6E9F", "Niebla" = "#A9A39A")
 SITE_ICON <- c("Sendero de animales" = "route", "Saladero" = "gem", "Estero" = "water", "Baño de lodo" = "droplet",
                "Lugar de paso" = "shoe-prints")
-# IUCN Red List official colours
+CLASS_ICON <- c("Mamífero" = "paw", "Anfibio" = "frog", "Reptil" = "lizard", "Ave" = "crow", "Insecto" = "butterfly")
+HABITAT_ICON <- c("Forest" = "tree", "Open/Disturbed" = "seedling", "River" = "water")
+# Red List categories and their official colours (Ecuador uses the IUCN ones)
 IUCN_COL <- c(LC = "#60C659", NT = "#CCE226", VU = "#F9E814", EN = "#FC7F3F", CR = "#D81E05", EW = "#542344", EX = "#000000",
               DD = "#D1D1C6", NE = "#FFFFFF")
 IUCN_THREAT <- c("VU", "EN", "CR")
 iucn_pill <- function(code, lang = "es") {
   if (is.null(code) || is.na(code) || !code %in% names(IUCN_COL)) return(NULL)
   dark <- code %in% c("EN", "CR", "EW", "EX")
-  htmltools::span(class = "iucn-pill", title = paste("IUCN:", tr(paste0("iucn_", code), lang)),
+  htmltools::span(class = "iucn-pill", title = paste0(tr("red_list", lang), ": ", tr(paste0("iucn_", code), lang)),
                   style = sprintf("background:%s;color:%s", IUCN_COL[[code]], if (dark) "#fff" else "#1F2A22"), code)
 }
 ACTIVITY_ICON <- c("Comiendo" = "utensils", "Desplazándose" = "arrows-left-right", "Vocalizando" = "volume-high",

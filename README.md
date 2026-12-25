@@ -2,9 +2,9 @@
 
 An interactive, bilingual (ES/EN) dashboard to explore the wildlife monitoring data of the
 **Reserva Biológica del Río Bigal** (Orellana, Ecuador). It covers camera traps, primate and
-herpetofauna transects, and animal tracks. The app is built with R Shiny, bslib, leaflet and echarts.
+herpetofauna transects, animal tracks, and butterfly and bird checklists. The app is built with R Shiny, bslib, leaflet and echarts.
 
-> **Status: experimental v0.1.** It works locally on the team's data. Deployment with Google Drive sync is described below but not yet in production.
+> **Status: in production** on Posit Connect Cloud, from the `prod` branch, reading the team's Google Drive folder. Current version: v1.6.
 
 ![Map](docs/screenshots/map.png)
 
@@ -19,21 +19,22 @@ herpetofauna transects, and animal tracks. The app is built with R Shiny, bslib,
 - Layers for camera photos, primates, herps and tracks. Every icon has a tooltip.
 - **Colour by**: source, species, class, family, trail, moon phase, time of day, year, date or location precision.
 - A density heatmap and a month-by-month timeline animation.
-- **Camera placement**: users click to position each camera trap. Positions are saved for the whole team, and a bin icon resets one.
+- A 3D terrain view, and past satellite images behind the timeline.
+- A short welcome on the first visit. Its text is `intro_title` and `intro_text` in `i18n/translation.csv`.
 
 **Overview**
-- Key figures, including threatened species (IUCN).
-- A species podium, and a species accumulation curve with Chao1 richness estimates.
-- A taxonomic tree or sunburst, and species discovery through time.
+- Key figures: all known species (monitoring + bird and butterfly checklists) and threatened species (Red Lists of Ecuador). Each tile says how its total splits, or how many records have no species identified.
+- A species podium, a taxonomic tree to browse from class down to species (monitored animals, birds and butterflies), and species discovery through time.
 - Fauna similarity between trails (Jaccard index with a dendrogram) and trail elevation profiles.
 
 **Species profile**
-- A photo, IUCN status and a density map.
+- A photo, the species' category on the Red List of Ecuador, and a density map.
+- Birds and butterflies have a page too, with what their checklist says and no charts.
 - Records per year, a 24 h activity clock and moon phases.
 - A weather card (sky, temperature, humidity), and camera site types shown as bubbles.
 
 **Camera traps**
-- A relative abundance heatmap, and an activity-overlap matrix over the 10 most photographed species with a detailed pair view.
+- A heatmap of events per camera and species (counts, not an abundance index), and an activity-overlap matrix over the 10 most photographed species with a detailed pair view.
 - Moon-phase activity, site preference, age structure and camera operation timeline.
 
 **Primates**
@@ -48,14 +49,18 @@ herpetofauna transects, and animal tracks. The app is built with R Shiny, bslib,
 - Species by trail, track size scatter with print icons, and seasonality.
 
 **Butterflies**
-- Checklist of the reserve's species by family, subfamily and genus, with a searchable table. It has no dates or places, so the sidebar filters don't apply.
+- Checklist of the reserve's species by family, subfamily and genus, with a searchable table. It has no dates or places, so the class, family, species and threatened filters apply but year and month don't.
 
-**Data quality**
+**Birds**
+- Checklist of the reserve's species by order, family and genus, with abundance, habitat, evidence and a searchable table.
+- Species threatened in Ecuador. Same filters as the butterflies.
+
+**Data quality** (page kept in the code, not in the menu for now)
 - Records the app could not interpret, with file, sheet and Excel row, so they can be fixed at the source.
 
 ## Data
 
-The field data is **not included in this repository**. The app reads six xlsx workbooks and recognizes them by file name, so version suffixes can change. If two files match, the most recently modified one is used:
+The field data is **not included in this repository**. The app reads seven xlsx workbooks and recognizes them by file name, so version suffixes can change. If two versions match, the one with the higher "PU" number is used, then the most recently modified:
 
 | File name contains | Content |
 |---|---|
@@ -65,6 +70,7 @@ The field data is **not included in this repository**. The app reads six xlsx wo
 | `tracks` / `huellas` | animal tracks |
 | `coordenadas` | official monitoring points (UTM 18S) |
 | `butterfly` / `mariposa` | butterfly checklist, ticked in the `RIO BIGAL` column |
+| `birds` / `aves` | bird checklist |
 
 - Column headers are matched loosely (accents, case and punctuation are ignored).
 - If a file is missing a required column, the app keeps its last good version and says which column is missing.
@@ -75,11 +81,13 @@ The field data is **not included in this repository**. The app reads six xlsx wo
 | File | Content |
 |---|---|
 | `synonyms.csv` | misspelled → accepted species names; extend it freely |
-| `taxonomy.csv` | mammal genus → family / order |
+| `taxonomy.csv` | mammal and bird genus → family / order. Birds come from `tools/fetch_bird_taxonomy.R` (iNaturalist); re-run it when new genera appear. |
 | `family_order.csv` | herp family → order |
 | `balises_extra.csv` | the few points missing from the official list (`BEN 10`, `BEN 11`, `CAMP/BRRS`) |
 | `balise_alt.csv` | approximate altitude of each point (90 m surface model). Built by `tools/fetch_elevation.R`; re-run it when points are added. |
-| `species_media.csv` | species photo, English common name, photo credit and IUCN category. Built by `tools/fetch_species_images.R` (iNaturalist + GBIF); re-run it when new species appear. |
+| `species_media.csv` | species photo, English common name, and photo credit. Built by `tools/fetch_species_images.R` (iNaturalist); re-run it when new species appear. |
+| `species_photos.csv` | link and credit of one iNaturalist photo per bird and butterfly species without a bundled picture. The visitor's browser loads these photos directly from iNaturalist's open-data storage. Built by `tools/fetch_photo_links.R`; re-run it when the checklists change. |
+| `redlist_ec.csv` | category of each monitored species on the Red Lists of Ecuador. Built by `tools/fetch_ec_redlist.R` (BIOWEB); re-run it when new species appear. Birds carry theirs in the workbook. |
 | `weather_hourly.csv.gz` | hourly ERA5 reanalysis weather (Open-Meteo) for camera photos, which only record temperature. Built by `tools/fetch_weather.R`. |
 
 ## Run locally
@@ -100,7 +108,7 @@ To run the checks: `Rscript tests/test_clean.R`.
 
 ## Team data on Google Drive
 
-The team keeps the xlsx files in a shared Google Drive folder. The app reads them from there, and saves camera positions back to it as `stations.csv`.
+The team keeps the xlsx files in a shared Google Drive folder. The app reads them from there, with the camera positions (`stations.csv`).
 
 - Only files modified since the last read are downloaded.
 - Press ↻ in the app after uploading new versions.
@@ -111,7 +119,7 @@ The team keeps the xlsx files in a shared Google Drive folder. The app reads the
 2. Run `Rscript tools/check_drive.R` once.
    - A browser opens: sign in with the Google account that can see the folder.
    - The token is cached in `.secrets/` (git-ignored).
-   - The script lists the folder, checks that each of the 5 workbooks is found, downloads and parses them, and tests writing `stations.csv`.
+   - The script lists the folder, checks that each workbook is found, downloads and parses them, and tests writing `stations.csv`.
 3. Run `shiny::runApp()`. It now reads from Drive.
 
 To go back to local files, set `DATA_SOURCE=local` or delete `.Renviron`.
@@ -143,6 +151,7 @@ www/             styles, JS helpers for custom charts, species photos
 i18n/            ES/EN dictionary (translation.csv)
 ref/             reference tables and cached enrichments (see Data)
 tests/           data-layer checks
+memory/          technical note and roadmap
 tools/           data enrichment scripts + dev helpers (screenshots, console errors, click-through test)
 docs/            README screenshots
 ```
@@ -150,8 +159,8 @@ docs/            README screenshots
 ## Credits and licenses
 
 - **Code:** MIT (see `LICENSE`).
-- **Species photographs:** iNaturalist contributors, under their Creative Commons licenses (CC0 / BY / BY-SA / BY-NC). Each photo's credit is in `ref/species_media.csv` and shows on hover in the app.
-- **IUCN Red List categories:** via [GBIF](https://www.gbif.org).
+- **Species photographs:** iNaturalist contributors, under their Creative Commons licenses (CC0 / BY / BY-SA / BY-NC). Each photo's credit is in `ref/species_media.csv` or `ref/species_photos.csv` and shows on hover in the app.
+- **Threat categories:** Red Lists of Ecuador (mammals: Tirira 2021; amphibians: Ortega-Andrade et al. 2021, Coloma & Duellman 2025; reptiles: Carrillo et al. 2005), via [BIOWEB Ecuador](https://bioweb.bio) (PUCE). Birds: as given in the reserve's checklist.
 - **Weather:** ERA5 reanalysis through [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **Basemaps:** © Esri. **Icons:** Font Awesome Free (CC BY 4.0 / MIT).
 - **Field data:** © Proyecto de Conservación del Río Bigal. It is not distributed with this repository.

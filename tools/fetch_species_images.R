@@ -14,6 +14,10 @@ sp <- sort(unique(stats::na.omit(c(db$photos$binomial, db$monkeys$binomial, db$h
 bf <- db$butterflies[db$butterflies$present, ]
 sp <- c(setdiff(sp, "Homo sapiens"), unname(BUTTERFLY_REP), paste(unique(bf$genus), "sp."))  # butterflies: one photo per genus, not per species (~20 MB more)
 old <- if (file.exists(out_csv)) utils::read.csv(out_csv, stringsAsFactors = FALSE) else NULL
+# birds: the most abundant species of each family + the red-listed ones shown on the Birds page
+bd <- db$birds[order(match(db$birds$abundance, BIRD_ABUNDANCE)), ]; red <- c("VU", "EN", "CR")
+rep <- bd[!bd$binomial %in% old$binomial[is.na(old$file)], ]  # no open photo last time: re-running tries the family's next species
+sp <- unique(c(sp, rep$binomial[!duplicated(rep$family)], bd$binomial[bd$ec %in% red]))
 todo <- setdiff(sp, old$binomial)
 cat(length(todo), "species to fetch\n")
 
@@ -46,17 +50,6 @@ rows <- lapply(todo, function(b) {
   cat(if (is.na(row$file)) "  -" else "  +", b, "\n")
   row
 })
-res <- rbind(if (!is.null(old)) old[, setdiff(names(old), "iucn"), drop = FALSE], do.call(rbind, rows))
-if (!is.null(old$iucn)) res$iucn <- old$iucn[match(res$binomial, old$binomial)] else res$iucn <- NA
-
-# IUCN Red List category through GBIF (free, no key); genus-level "sp." rows have none
-gbif <- function(path) { Sys.sleep(0.3); tryCatch(jsonlite::fromJSON(paste0("https://api.gbif.org/v1/", path)), error = function(e) NULL) }
-for (i in which(is.na(res$iucn) & !grepl(" sp\\.$", res$binomial))) {
-  m <- gbif(paste0("species/match?rank=SPECIES&name=", utils::URLencode(res$binomial[i], reserved = TRUE)))
-  if (is.null(m$usageKey) || !identical(m$matchType, "EXACT") && !identical(m$matchType, "FUZZY")) next
-  k <- gbif(sprintf("species/%s/iucnRedListCategory", m$acceptedUsageKey %||% m$usageKey))
-  res$iucn[i] <- k$code %||% "NE"
-  cat("  iucn", res$binomial[i], res$iucn[i], "\n")
-}
+res <- rbind(old, do.call(rbind, rows))
 utils::write.csv(res[order(res$binomial), ], out_csv, row.names = FALSE, fileEncoding = "UTF-8")
 cat(sum(!is.na(res$file)), "/", nrow(res), "species with a picture\n")

@@ -13,7 +13,7 @@ prep_src <- function(d, tax, class = "Mamífero", fam = NULL) {
   if (is.null(d$family)) d$family <- tax$family[match(d$genus, tax$genus)]
   if (is.null(d$class)) d$class <- class
   d$order <- tax$order[match(d$genus, tax$genus)]
-  d$iucn <- if (!is.null(SPECIES_MEDIA$iucn)) SPECIES_MEDIA$iucn[match(d$binomial, SPECIES_MEDIA$binomial)] else NA
+  d$ec <- sp_ec(d$binomial)
   if (!is.null(fam)) d$order <- ifelse(is.na(d$order), fam$order[match(d$family, fam$family)], d$order)
   d$year <- as.integer(format(d$date, "%Y"))
   d$month <- as.integer(format(d$date, "%m"))
@@ -29,7 +29,7 @@ ui <- page_navbar(
   title = tags$span(class = "brand", bsicons::bs_icon("feather"), tags$span(HTML("<span class='brand-rio'>Rio</span>Bigal"), tags$b("Explorer"))),
   header = tags$head(
     # version from the file date: browsers otherwise keep old copies after an update, and charts built by new code fail
-    tags$link(rel = "stylesheet", href = asset("styles.css")), tags$script(src = asset("app.js")), tags$script(src = asset("charts.js")), tags$script(src = asset("butterflies.js")),
+    tags$link(rel = "stylesheet", href = asset("styles.css")), tags$script(src = asset("app.js")), tags$script(src = asset("charts.js")), tags$script(src = asset("butterflies.js")), tags$script(src = asset("tree.js")),
     # PDF export (client side snapshot of the current page)
     tags$script(src = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js", defer = NA),
     tags$script(src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", defer = NA),
@@ -63,7 +63,8 @@ ui <- page_navbar(
   nav_panel(tt("nav_herps"), value = "herps", icon = bsicons::bs_icon("droplet"), stats_ui$herps()),
   nav_panel(tt("nav_tracks"), value = "tracks", icon = bsicons::bs_icon("signpost-split"), stats_ui$tracks()),
   nav_panel(tt("nav_butterflies"), value = "butterflies", icon = html_icon("butterfly"), stats_ui$butterflies()),
-  # shortcut: Data quality tab hidden, the bar has no room with Butterflies; bring it back once there is a place for it
+  nav_panel(tt("nav_birds"), value = "birds", icon = html_icon("crow"), stats_ui$birds()),
+  # shortcut: Data quality tab hidden, the bar has no room with Butterflies and Birds; bring it back once there is a place for it
   # nav_panel(tt("nav_quality"), value = "quality", icon = bsicons::bs_icon("clipboard-check"), stats_ui$quality()),
   nav_spacer(),
   nav_item(tip(radioButtons("names", NULL, inline = TRUE, choiceNames = list(tt("names_latin"), tt("names_common")),
@@ -122,12 +123,21 @@ server <- function(input, output, session) {
          herps = prep_src(d$herps, tax, class = NULL, fam = d$fam), tracks = prep_src(d$tracks, tax))
   }) |> bindCache(db()$synced)
 
+  inv_all <- reactive(build_inv(db())) |> bindCache(db()$synced)
+  # Every taxon of the site, monitored or from a checklist, once: the names, the filter choices and the clicks on the tree read this table
+  taxa <- reactive({
+    k <- c("class", "family", "binomial", "common_es", "common_en")
+    o <- obs_all(); o <- o[!is.na(o$binomial) & !o$binomial %in% "Homo sapiens", ]
+    o <- o[order(is.na(o$common_es)), ]; o <- o[!duplicated(o$binomial), ]; o$common_en <- sp_media(o$binomial)$common_en
+    t <- rbind(o[k], inv_all()[k]); t <- t[order(t$binomial), ]
+    t$common <- sp_common(t$binomial, t$common_es, lang(), t$common_en)
+    t
+  })
+
   # Species display names: Latin (identity) or common name in the current language. binomial stays the key everywhere.
   spn <- reactive({
     if (!identical(input$names, "common")) return(identity)
-    o <- obs_all(); b <- sort(unique(stats::na.omit(o$binomial)))
-    k <- !is.na(o$common_es)
-    lab <- sp_common(b, o$common_es[k][match(b, o$binomial[k])], lang())
+    b <- taxa()$binomial; lab <- taxa()$common
     lab[!nzchar(lab)] <- b[!nzchar(lab)]  # no common name: keep the Latin one
     d <- lab %in% lab[duplicated(lab)]; lab[d] <- sprintf("%s (%s)", lab[d], b[d])  # labels must stay unique (axes, factor levels)
     tab <- stats::setNames(lab, b)
@@ -138,65 +148,75 @@ server <- function(input, output, session) {
   observe({
     o <- obs_all(); y <- range(o$year, na.rm = TRUE)
     updateSliderInput(session, "f_years", min = y[1], max = y[2], value = y)
-    cl <- sort(unique(stats::na.omit(o$class)))
+  })
+  observe({
+    cl <- intersect(names(CLASS_COL), taxa()$class)
     updateSelectizeInput(session, "f_class", choices = stats::setNames(cl, trv(cl, "cls", lang())), selected = isolate(input$f_class))
   })
   observe({
-    o <- obs_all(); if (length(input$f_class)) o <- o[o$class %in% input$f_class, ]
+    o <- taxa(); if (length(input$f_class)) o <- o[o$class %in% input$f_class, ]
     updateSelectizeInput(session, "f_family", choices = sort(unique(stats::na.omit(o$family))), selected = isolate(input$f_family))
   })
-  observe({
-    o <- obs_all()
+  # the browser only knows the species it has listed so far, so a selection has to travel with the choices
+  set_species <- function(selected) {
+    o <- taxa()
     if (length(input$f_class)) o <- o[o$class %in% input$f_class, ]
     if (length(input$f_family)) o <- o[o$family %in% input$f_family, ]
-    b <- setdiff(sort(unique(stats::na.omit(o$binomial))), "Homo sapiens"); nm <- spn()
+    b <- o$binomial; nm <- spn()
     # the label carries both names so typing either one finds the species
-    k <- !is.na(o$common_es)
-    other <- if (identical(input$names, "common")) b else sp_common(b, o$common_es[k][match(b, o$binomial[k])], lang())
+    other <- if (identical(input$names, "common")) b else o$common
     lab <- ifelse(nzchar(other) & other != nm(b), paste(nm(b), other, sep = " · "), nm(b))
-    updateSelectizeInput(session, "f_species", choices = stats::setNames(b, lab), selected = isolate(input$f_species), server = TRUE,
+    updateSelectizeInput(session, "f_species", choices = stats::setNames(b, lab), selected = selected, server = TRUE,
                          options = list(placeholder = tr("search_species", lang()), openOnFocus = FALSE, maxOptions = 30))
-  })
+  }
+  observe(set_species(isolate(input$f_species)))
   observeEvent(input$f_reset, {
     y <- range(obs_all()$year, na.rm = TRUE)
     updateSliderInput(session, "f_years", value = y)
     for (id in c("f_class", "f_family", "f_species", "f_months")) updateSelectizeInput(session, id, selected = character())
     update_switch("f_threat", value = FALSE)
   })
-  # Sunburst click on the overview sets the family / species filter
+  # A click on a species in the overview tree sets the filter
   observeEvent(input$sunburst_click, {
-    o <- obs_all(); k <- input$sunburst_click
-    if (k %in% o$binomial) updateSelectizeInput(session, "f_species", selected = k)
+    o <- taxa(); k <- input$sunburst_click
+    if (k %in% o$binomial) set_species(k)
     else if (k %in% o$family) updateSelectizeInput(session, "f_family", selected = k)
     else if (k %in% o$class) updateSelectizeInput(session, "f_class", selected = k)
   })
 
-  apply_filters <- function(d) {
+  # what is asked of the animal itself: also applies to the checklists, which have no dates
+  taxon_ok <- function(d) {
     keep <- rep(TRUE, nrow(d))
-    y <- input$f_years
-    if (length(y) == 2) keep <- keep & (is.na(d$year) | (d$year >= y[1] & d$year <= y[2]))
     if (length(input$f_class)) keep <- keep & d$class %in% input$f_class
     if (length(input$f_family)) keep <- keep & d$family %in% input$f_family
     if (length(input$f_species)) keep <- keep & d$binomial %in% input$f_species
+    if (isTRUE(input$f_threat)) keep <- keep & d$ec %in% IUCN_THREAT
+    keep
+  }
+  apply_filters <- function(d) {
+    keep <- taxon_ok(d)
+    y <- input$f_years
+    if (length(y) == 2) keep <- keep & (is.na(d$year) | (d$year >= y[1] & d$year <= y[2]))
     if (length(input$f_months)) keep <- keep & d$month %in% as.integer(input$f_months)
     keep <- keep & !d$binomial %in% "Homo sapiens"  # people in camera photos are never shown
-    if (isTRUE(input$f_threat)) keep <- keep & d$iucn %in% IUCN_THREAT
     d[keep, ]
   }
   obs <- reactive(apply_filters(obs_all())) |> debounce(300)
   src <- reactive(lapply(src_all(), apply_filters)) |> debounce(300)
+  inv <- reactive({ i <- inv_all(); i[taxon_ok(i), ] }) |> debounce(300)
 
   output$filter_summary <- renderUI({
-    o <- obs(); l <- lang()
+    o <- obs(); l <- lang(); p <- species_parts(o$binomial, inv())
     tags$div(class = "summary",
       lapply(names(SOURCE_COL), function(s) tags$div(class = "sum-row",
         tags$span(class = "sum-ico", html_icon(SOURCE_ICON[[s]], SOURCE_COL[[s]])),
         tags$span(tr(paste0("src_", s), l)), tags$b(format(sum(o$source == s), big.mark = " ")))),
-      tags$div(class = "sum-row total", tags$span(tr("species_n", l)), tags$b(length(unique(stats::na.omit(o$binomial))))))
+      tags$div(class = "sum-row total", tags$span(tr("species_n", l)), tags$b(format(sum(unlist(p)), big.mark = " "))),
+      tags$div(class = "sum-parts", parts_line(p, l)))
   })
 
   map_server(input, output, session, obs, db, stations, lang, spn)
-  stats_server(input, output, session, obs, src, db, stations, lang, spn)
+  stats_server(input, output, session, obs, src, inv, taxon_ok, db, stations, lang, spn)
 }
 
 shinyApp(ui, server)

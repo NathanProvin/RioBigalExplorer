@@ -1,7 +1,9 @@
-// Butterfly page: photo treemap with drill-down and the observed / unseen species grid. Data comes from the 'bf' message.
-(() => {
-  let data = null, path = [], sel = { fam: null, sub: null }, tip = null, grid = [], watching = false, drawn = '';
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Checklist pages: photo treemap with drill-down (butterflies 'bf', birds 'bd') and the observed / unseen species grid (butterflies only).
+// Data comes from the message named like the prefix.
+['bf', 'bd'].forEach(pre => {
+  const TREE = pre + '_treemap', CRUMBS = pre + '_crumbs';
+  let data = null, path = [], sel = { fam: null, sub: null }, grid = [], watching = false, drawn = '';
+  const { esc, showTip, hideTip } = bigal;
   const byId = id => document.getElementById(id);
   const level = () => path.length ? path[path.length - 1].kids : data.tree;
 
@@ -34,12 +36,12 @@
   function tile(r, col, ref) {
     const n = r.item, big = r.w > 74 && r.h > 34, d = Math.floor(Math.min(r.w - 12, r.h - (big ? 40 : 8), 170));
     const name = n.other ? `+${n.other}` : esc(n.name);
-    const photo = n.img && d >= 18 ? `<img class="bf-thumb" src="${esc(n.img)}" alt="" style="width:${d}px;height:${d}px;border-color:${col}">` : '';
+    const photo = n.img && d >= 18 ? `<img class="bf-thumb" crossorigin="anonymous" src="${esc(bigal.thumb(n.img, d))}" alt="" onerror="this.remove()" style="width:${d}px;height:${d}px;border-color:${col}">` : '';
     return `<div class="bf-tile${n.kids || n.other ? ' drill' : ''}" data-ref="${ref}" style="${box(r)}background-color:${col}70">${photo}` +
       (big ? `<span class="bf-lab${n.rank >= 3 ? ' it' : ''}">${name}<small>${n.other ? '' : count(n)}</small></span>` : '') + '</div>';
   }
   function drawTree() {
-    const el = byId('bf_treemap'); if (!el || !data || !el.offsetWidth) return;
+    const el = byId(TREE); if (!el || !data || !el.offsetWidth) return;
     drawn = el.clientWidth + 'x' + el.clientHeight;
     const refs = [], add = n => { refs.push(n); return refs.length - 1; };
     let html = '';
@@ -55,11 +57,11 @@
       } else html += tile(r, col, add(n));
     });
     el.innerHTML = html; el._refs = refs;
-    byId('bf_crumbs').innerHTML = [`<button data-depth="0">${esc(data.labels.all)}</button>`,
+    byId(CRUMBS).innerHTML = [`<button data-depth="0">${esc(data.labels.all)}</button>`,
       ...path.map((p, i) => `<button class="${p.rank >= 3 ? 'it' : ''}" data-depth="${i + 1}">${esc(p.name)}</button>`)].join('<span>›</span>');
   }
   function drawGrid() {
-    const el = byId('bf_grid'); if (!el || !data) return;
+    const el = byId('bf_grid'); if (!el || !data || !data.grid) return;
     let chips = data.grid.map(f => `<button class="bf-chip${sel.fam === f.name ? ' on' : ''}" data-fam="${esc(f.name)}"><i style="background:${f.col}"></i>${esc(f.name)}</button>`).join('');
     const fam = data.grid.find(f => f.name === sel.fam);
     if (fam) chips += '<div class="bf-chips2">' + fam.subs.map(s => `<button class="bf-chip${sel.sub === s.name ? ' on' : ''}" data-sub="${esc(s.name)}"><i style="background:${s.col}"></i>${esc(s.name)}</button>`).join('') + '</div>';
@@ -81,40 +83,41 @@
     });
     el.innerHTML = html;
   }
-  function showTip(e, html) {
-    if (!tip) { tip = document.createElement('div'); tip.className = 'bf-tip'; document.body.appendChild(tip); }
-    tip.innerHTML = html; tip.style.display = 'block';
-    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
-    tip.style.top = Math.max(e.clientY - tip.offsetHeight - 10, 8) + 'px';
-  }
-  const hideTip = () => { if (tip) tip.style.display = 'none'; };
 
-  $(document).on('shiny:connected', () => Shiny.addCustomMessageHandler('bf', m => {
+  $(document).on('shiny:connected', () => Shiny.addCustomMessageHandler(pre, m => {
     data = m; path = []; drawTree(); drawGrid();
     if (!watching) {  // the tab can be hidden (zero width) when data arrives. Same size = no redraw: rebuilding the tiles restarts their image loads
-      const el = byId('bf_treemap');
+      const el = byId(TREE);
       new ResizeObserver(() => requestAnimationFrame(() => { if (drawn !== el.clientWidth + 'x' + el.clientHeight) drawTree(); })).observe(el);
       watching = true;
     }
   }));
   $(document)
-    .on('click', '#bf_treemap .drill', function () {
-      const n = byId('bf_treemap')._refs[+this.dataset.ref]; hideTip();
+    .on('click', `#${TREE} .drill`, function () {
+      const n = byId(TREE)._refs[+this.dataset.ref]; hideTip();
       if (!level().includes(n)) path.push(level().find(k => k.kids && k.kids.includes(n)));  // tile inside a group: enter the group too
       path.push(n); drawTree();
     })
-    .on('click', '#bf_crumbs button', function () { path = path.slice(0, +this.dataset.depth); drawTree(); })
+    .on('click', `#${CRUMBS} button`, function () { path = path.slice(0, +this.dataset.depth); drawTree(); })
+    .on('mousemove', `#${TREE} [data-ref]`, function (e) {
+      const n = byId(TREE)._refs[+this.dataset.ref], c = count(n);
+      showTip(e, `<b class="${n.rank >= 3 ? 'it' : ''}">${esc(n.name)}</b>${c ? '<br>' + c : ''}${n.credit ? `<br><small>${esc(n.credit)} · iNaturalist</small>` : ''}`);
+    })
+    .on('mouseleave', `#${TREE}`, hideTip);
+  if (pre === 'bd') $(document)  // abundance: one bird per species
+    .on('mousemove', '.ab-birds i', function (e) {
+      const x = this.dataset;
+      showTip(e, (x.img ? `<img class="bf-thumb tree-img" crossorigin="anonymous" src="${esc(x.img)}" alt="" onerror="this.remove()">` : '') + `<b class="it">${esc(x.n)}</b><br>${esc(x.c)}<br>${esc(x.f)}` + (x.credit ? `<br><small>${esc(x.credit)} · iNaturalist</small>` : ''));
+    })
+    .on('mouseleave', '.ab-birds', hideTip);
+  if (pre === 'bf') $(document)  // species grid
     .on('click', '#bf_chips [data-fam]', function () {
       sel = { fam: sel.fam === this.dataset.fam ? null : this.dataset.fam, sub: null }; drawGrid();
     })
     .on('click', '#bf_chips [data-sub]', function () { sel.sub = sel.sub === this.dataset.sub ? null : this.dataset.sub; drawGrid(); })
-    .on('mousemove', '#bf_treemap [data-ref]', function (e) {
-      const n = byId('bf_treemap')._refs[+this.dataset.ref], c = count(n);
-      showTip(e, `<b class="${n.rank >= 3 ? 'it' : ''}">${esc(n.name)}</b>${c ? '<br>' + c : ''}${n.credit ? `<br><small>${esc(n.credit)} · iNaturalist</small>` : ''}`);
-    })
     .on('mousemove', '#bf_grid [data-i]', function (e) {
       const s = grid[+this.dataset.i];
       showTip(e, `<b class="it">${esc(s.name)}</b><br>${esc(s.fam)} · ${esc(s.sub)}<br>${s.seen ? data.labels.seen : data.labels.unseen}`);
     })
-    .on('mouseleave', '#bf_treemap, #bf_grid', hideTip);
-})();
+    .on('mouseleave', '#bf_grid', hideTip);
+});

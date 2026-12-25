@@ -34,9 +34,9 @@ stopifnot(near(h[1:4], c(14.0333, 13.5, 11.5, 13.5)), is.na(h[5]))
 # names
 syn <- data.frame(raw = c("Dasyprocta fulginosa", "Homo erectus"), accepted = c("Dasyprocta fuliginosa", "Homo sapiens"))
 stopifnot(identical(clean_binomial(c("dasyprocta Fulginosa", "Tayassu pecari pecari", "Mazama ?", "Prismantis cf. lanthanites",
-                                     "Sp. Sp.", "?", "Bolitoglossa spe", "Homo erectus"), syn),
+                                     "Sp. Sp.", "?", "Bolitoglossa spe", "Homo erectus", "Mazama sp,", NA), syn),
                     c("Dasyprocta fuliginosa", "Tayassu pecari", "Mazama sp.", "Prismantis lanthanites",
-                      NA, NA, "Bolitoglossa sp.", "Homo sapiens")))
+                      NA, NA, "Bolitoglossa sp.", "Homo sapiens", "Mazama sp.", NA)))
 stopifnot(identical(canon_trail(c("Bamboo Trail + Payamino Trail", "PNS y Limite parque", "hot lip loop", "Guadia Trail", "xyz", NA)),
                     c("Bamboo Trail", "PNS Trail", "Hot Lip Loop", "Guadua Trail", NA, NA)))
 
@@ -54,10 +54,10 @@ ev <- independent_events(c("C1", "C1", "C1", "C2"), rep("Tapirus terrestris", 4)
 stopifnot(length(unique(ev)) == 3, ev[1] == ev[2], ev[3] != ev[2])
 
 # icons, moon glyphs and translations of every data category (ES and EN)
-source("R/i18n.R"); source("R/icons.R"); source("R/media.R")
+for (f in c("R/i18n.R", "R/icons.R", "R/theme.R", "R/media.R", "R/mod_map.R", "R/mod_stats.R")) source(f)
 stopifnot(length(unique(MOON_URI)) == 8, all(nzchar(ICON_PATH)), all(ACTIVITY_ICON %in% names(ICON_PATH)))
 cats <- list(moon = unname(MOON_ES), site = names(SITE_RULES), age = names(AGE_RULES), sub = names(SUBSTRATE_ICON),
-             act = names(ACTIVITY_ICON), cls = c("Mamífero", "Anfibio", "Reptil"))
+             act = names(ACTIVITY_ICON), cls = c("Mamífero", "Anfibio", "Reptil", "Ave"), hab = names(HABITAT_ICON), abu = BIRD_ABUNDANCE)
 for (p in names(cats)) for (lg in c("es", "en")) {
   miss <- cats[[p]][is.na(DICT[[lg]][paste0(p, "_", cats[[p]])])]
   if (length(miss)) stop(sprintf("missing %s translation for %s_: %s", lg, p, paste(miss, collapse = ", ")))
@@ -76,8 +76,38 @@ bfx2 <- data.frame(family = "A", subfamily = c("S", "T"), genus = "G", binomial 
 bg2 <- bf_grid(bfx2, c(A = "#111111"))
 stopifnot(length(bg2[[1]]$subs) == 1, bg2[[1]]$subs[[1]]$name == "T", bg2[[1]]$subs[[1]]$obs == "1")
 
-bb <- bf_branch(bfx)
-stopifnot(bb$name == "Lepidoptera", length(bb$children) == 2, is.null(bb$children[[1]]$collapsed), is.null(bb$children[[1]]$children[[1]]$collapsed), bb$children[[1]]$children[[1]]$children[[1]]$inv)
+# checklists as one table: observed species once each
+bfx$class <- "Insecto"; bfx$order <- "Lepidoptera"; bfx$ec <- NA
+ix <- build_inv(list(butterflies = bfx))
+stopifnot(identical(ix$binomial, c("G x", "H y", "K z")))
+# Overview tree table: records counted per species, "sp." rows kept but not counted as species, a missing order still has a branch
+tox <- data.frame(class = "Anfibio", order = c("Anura", "Anura", NA), family = "F", genus = "A", binomial = c("A b", "A b", "A sp."), ec = c("VU", "VU", NA))
+td <- taxo_data(tox, ix, "en")
+stopifnot(length(td$name) == 5, sum(td$sp) == 4, identical(as.integer(td$n), c(2L, 1L, 0L, 0L, 0L)), "?" %in% td$order$l, names(td$cls) == c("Anfibio", "Insecto"),
+          !length(taxo_data(tox[0, ], ix[0, ], "en")$name))
+# abundance rows: one bird per species, names escaped
+ab <- as.character(bird_abundance(data.frame(order = "O", family = "F", binomial = c("A b", "C d"), common_en = c("Say's <x>", NA), common_es = NA, abundance = c("VR", "A")), "en"))
+stopifnot(lengths(regmatches(ab, gregexpr("<i ", ab))) == 2, regexpr("C d", ab) < regexpr("A b", ab), !grepl("<x>", ab, fixed = TRUE))
+# one definition of a species: no blanks, no "sp."; an empty origin is left out
+pt <- species_parts(c("A b", "A b", "A sp.", NA), ix)
+stopifnot(identical(pt$monitored, 1L), pt$butterflies == 3, is.null(pt$birds), parts_line(pt, "en") == "1 monitored · 3 butterflies", parts_line(pt[1], "en") == "")
+# an empty selection gives empty pages, not errors
+stopifnot(identical(top_species(data.frame(binomial = character())), character()))
+stopifnot(!length(bf_tree(bfx[0, ], BF_COL)), !length(bf_grid(bfx[0, ], BF_COL)), !length(bd_tree(ix[0, ])))
+
+# bird tree: orders by size, a family shows a photo from the species inside it, orders without a colour of their own share one
+bdx <- data.frame(order = c("Passeriformes", "Passeriformes", "Suliformes"), family = c("F", "F", "P"), genus = c("G", "H", "K"),
+                  binomial = c("G x", "H y", "K z"), ec = c("LC", "VU", "LC"), class = "Ave", common_es = NA, common_en = NA)
+bd <- bd_tree(bdx)
+stopifnot(identical(vapply(bd, `[[`, "", "name"), c("Passeriformes", "Suliformes")), bd[[1]]$n == 2, bd[[1]]$col == BD_COL[["Passeriformes"]],
+          bd[[2]]$col == BD_OTHER, is.null(bd[[1]]$kids[[1]]$kids[[1]]$kids[[1]]$kids))
+# linked photos: open licences only, one row per species, never one that is already bundled
+stopifnot(!anyDuplicated(SPECIES_PHOTOS$binomial), SPECIES_PHOTOS$license %in% c("cc0", "cc-by", "cc-by-sa", "cc-by-nc"), nzchar(SPECIES_PHOTOS$attribution),
+          grepl("^[0-9]+[.][A-Za-z]+$", SPECIES_PHOTOS$photo), !SPECIES_PHOTOS$binomial %in% SPECIES_MEDIA$binomial[!is.na(SPECIES_MEDIA$file)])
+
+# two versions of a workbook: the higher PU number is read even if the old file is the more recent one
+vd <- tempfile(); dir.create(vd); vf <- file.path(vd, c("Animal Tracks  LIMPIA PU 64.xlsx", "Animal tracks V2025-10 PU 61.xlsx")); invisible(file.create(vf))
+Sys.setFileTime(vf[1], Sys.time() - 1e5); stopifnot(basename(find_files(vd)[["tracks"]]) == basename(vf[1]))
 
 # real data (skipped if the xlsx folder is absent)
 if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
@@ -105,6 +135,11 @@ if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
   raw_act <- clean_chr(db$monkeys$activity_raw); stopifnot(!length(setdiff(raw_act[is.na(db$monkeys$activity)], NA)))
   bf <- db$butterflies[db$butterflies$present, ]
   stopifnot(length(unique(bf$binomial)) == 625, !anyNA(bf$family))
+  # birds: one row per species, every genus classified, only known categories
+  bd <- db$birds
+  stopifnot(nrow(bd) == 491, !anyDuplicated(bd$binomial), !anyNA(bd$family), !anyNA(bd$order), all(bd$abundance %in% BIRD_ABUNDANCE),
+            all(bd$habitat %in% names(HABITAT_ICON)), all(bd$ec %in% names(IUCN_COL)), sum(bd$evidence == "P+R+Sp") == 155)
+  stopifnot(identical(rle(bd$family)$values, unique(bd$family)))  # the file is in SACC order: a split family means a wrong genus
   # v1.2: weather, orders, ERA5 join, IUCN
   raw_sky <- c(db$herps$sky_raw, db$monkeys$sky_raw); sky <- c(db$herps$sky, db$monkeys$sky)
   miss_sky <- unique(raw_sky[is.na(sky) & !is.na(clean_chr(raw_sky))])
@@ -114,10 +149,13 @@ if (dir.exists("data") && length(list.files("data", "xlsx$"))) {
   for (lg in c("es", "en")) stopifnot(!anyNA(DICT[[lg]][paste0("sky_", SKY_LEVELS)]))
   if (!is.null(db$wx)) { ph <- o[o$source == "photo" & !is.na(o$date) & !is.na(o$hour) & o$date < Sys.Date() - 10, ]
     stopifnot(mean(!is.na(ph$sky)) > 0.99) }
-  if (file.exists("ref/species_media.csv")) {
-    iu <- stats::na.omit(utils::read.csv("ref/species_media.csv")$iucn)
-    stopifnot(all(iu %in% c("LC", "NT", "VU", "EN", "CR", "EW", "EX", "DD", "NE")))
-  }
+  # threat = Ecuador only: every monitored species was looked up, and the giant otter is not "Not Evaluated"
+  msp <- setdiff(unique(o$binomial[is_sp(o$binomial)]), "Homo sapiens")
+  if (length(miss <- setdiff(msp, REDLIST_EC$binomial))) stop("run tools/fetch_ec_redlist.R, new species: ", paste(miss, collapse = ", "))
+  stopifnot(all(stats::na.omit(REDLIST_EC$ec) %in% names(IUCN_COL)), sp_ec("Pteronura brasiliensis") == "CR")
+  # names no reference knows stay at genus level
+  stopifnot(!c("Pristimantis mariae", "Pristimantis rodymastax", "Ranitomeya midas", "Anolis fuscifacies", "Chironius fuscifacies") %in% msp)
+  iv <- build_inv(db); stopifnot(nrow(iv) == 491 + 625, !anyDuplicated(iv$binomial), !iv$binomial %in% msp)
   q <- quality_issues(db, read_stations())
   stopifnot("date_invalid" %in% q$issue)
   cat(sprintf("obs %d | located %d | species %d | issues %d\n", nrow(o), sum(!is.na(o$lat)), length(unique(stats::na.omit(o$binomial))), nrow(q)))
